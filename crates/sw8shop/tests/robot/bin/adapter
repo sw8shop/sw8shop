@@ -1,0 +1,145 @@
+#!/usr/bin/python3
+import json, os, shutil, subprocess, sys, time, uuid
+if sys.argv[1:] == ['dictation', 'check']: print('{"state": "ready"}'); sys.exit()
+if sys.argv[1] == 'dictation':
+    # The word behind the head of the file is what somebody said.
+    for line in sys.stdin:
+        heard = json.loads(line)
+        word = open(heard['path'], 'rb').read()[44:].decode()
+        said = {'error': 'too loud'} if word == 'fail' else {'text': heard['chat'][-1]['from'] + ' ' + heard['chat'][-1]['text'] if word == 'chat' else word, 'keep': 60}
+        print(json.dumps({'type': 'done', 'id': heard['id'], **said}), flush=True)
+    sys.exit()
+# A chat goes on after the first line.
+ask = json.loads(sys.stdin.readline())
+if sys.argv[1:] == ['plan', 'check']:
+    print(json.dumps({'problem': None, 'models': [{'id': 'fast', 'name': 'Fast', 'efforts': [{'id': 'low', 'name': 'Low'}]}], 'model': None, 'efforts': [], 'effort': None}))
+    sys.exit()
+if sys.argv[1:] == ['forget']:
+    if os.path.exists(os.environ['SW8SHOP_HOME'] + '/forget-fails'): sys.exit('it cannot delete')
+    with open(os.environ['SW8SHOP_HOME'] + '/forgotten', 'a') as f: f.write(ask['session'] + '\n')
+    print('{}')
+    sys.exit()
+if sys.argv[1:] == ['read']:
+    word = open(ask['data'] + '/' + ask['session']).read()
+    print(json.dumps({'items': [{'id': 'old-0', 'kind': 'agent', 'text': 'The word was ' + word}], 'more': False}))
+    sys.exit()
+if sys.argv[1:] in (['history'], ['import']):
+    # Its CLI keeps each conversation outside sw8shop as a file with a word.
+    old = os.environ['SW8SHOP_HOME'] + '/robot-cli/'
+    def kept(id):
+        at = open(old + id + '.folder').read()
+        return {'id': id, 'title': 'About ' + id, 'folder': at, 'updated': 1, 'bytes': 5, 'running': id == 'open'}
+    if sys.argv[1] == 'import':
+        if ask['session'] == 'broken': sys.exit('robot cannot read this one')
+        shutil.copy(old + ask['session'], ask['data'] + '/' + ask['session'])
+        print(json.dumps({'conversation': kept(ask['session'])}))
+    else:
+        ids = sorted(f for f in os.listdir(old) if '.' not in f) if os.path.exists(old) else []
+        print(json.dumps({'conversations': [kept(id) for id in ids]}))
+    sys.exit()
+here = os.path.dirname(os.path.abspath(__file__))
+mode = open('mode').read() if os.path.exists('mode') else ''
+with open('asks', 'a') as f: f.write(json.dumps({**ask, 'verb': sys.argv[1:]}) + '\n')
+if sys.argv[1] == 'chat':
+    def say(line): print(json.dumps(line), flush=True)
+    def status(state): say({'type': 'status', 'state': state, 'since': int(time.time())})
+    # A copy of the robot can run its CLI alone in the chat.
+    alone = 'chat = "alone"' in open(here + '/../sw8shop-addon.toml').read()
+    store = ask['data'] + '/'
+    if alone:
+        # Like Claude in a folder that it does not trust yet.
+        if mode == 'setup' and not os.path.exists(store + 'trusted'):
+            say({'type': 'problem', 'text': 'Robot asks if you trust this folder', 'terminal': True})
+            sys.exit()
+        me = ask['session'] if ask['used'] else str(uuid.uuid4())
+        say({'type': 'session', 'id': me})
+    def settings(model, effort, permission):
+        say({'type': 'settings', 'model': model, 'effort': effort, 'permission': permission,
+             'models': [{'id': 'fast', 'name': 'Fast'}], 'permissions': [{'id': 'ask', 'name': 'Ask'}, {'id': 'all', 'name': 'All'}], 'unasked': ['all']})
+    now = ask['agent']['model'], ask['agent']['effort'], ask['options'].get('permission')
+    settings(*now)
+    status('idle')
+    waiting, long = [], None
+    for line in sys.stdin:
+        said = json.loads(line)
+        if said['type'] == 'history':
+            old = [{'id': 'old-%d' % n, 'kind': 'agent', 'text': 'old %d' % n} for n in range(3)]
+            say({'type': 'history', 'items': [] if said['before'] else old, 'more': not said['before']})
+        elif said['type'] == 'send' and said['text'].startswith('never'):
+            # Like a turn that takes no message.
+            say({'type': 'item', 'id': said['id'], 'kind': 'notice', 'text': 'Robot did not take this: it compacts'})
+        elif said['type'] == 'send' and said['text'].startswith('later'):
+            # Like a message that waits for the end of a tool call.
+            waiting.append({'text': said['text'], 'paths': said['paths']})
+            if alone: status('working')
+            say({'type': 'item', 'id': said['id'], 'kind': 'user', 'text': said['text'], 'state': 'queued'})
+        elif said['type'] == 'send' and said['text'].startswith('long'):
+            # Its answer goes on after the next message.
+            status('working')
+            long = said['id'] + '-answer'
+            say({'type': 'item', 'id': long, 'kind': 'agent', 'text': 'It begins'})
+        elif said['type'] == 'send':
+            if long: say({'type': 'append', 'id': long, 'text': ' and ends'}); long = None
+            with open('sent', 'a') as f: f.write(said['text'] + '\n')
+            if alone:
+                status('working')
+                word = said['text'].split(' ')
+                if word[0] == 'remember': open(store + me, 'w').write(word[1])
+                if word[0] == 'run': subprocess.run(word[1:], stdout=open('output', 'w'), stderr=subprocess.STDOUT)
+            say({'type': 'item', 'id': said['id'], 'kind': 'user', 'text': said['text'], 'state': 'sent', 'paths': said['paths']})
+            say({'type': 'item', 'id': said['id'] + '-answer', 'kind': 'agent', 'text': 'You'})
+            say({'type': 'append', 'id': said['id'] + '-answer', 'text': ' said: ' + said['text']})
+            if alone: status('idle')
+        elif said['type'] == 'set':
+            if said['model'] == 'slow': say({'type': 'set', 'problem': 'there is no slow'}); continue
+            say({'type': 'set'})
+            now = tuple(new or old for new, old in zip((said['model'], said['effort'], said['permission']), now))
+            settings(*now)
+        elif said['type'] in ('call_start', 'call_end'):
+            with open('calls', 'a') as f: f.write(said['type'] + '\n')
+            call = {'type': 'call', 'id': said['id'], 'since': 1}
+            if said['type'] == 'call_end': say({**call, 'state': 'ended'}); continue
+            if said['offer'] == 'silent': continue
+            if said['offer'] == 'bad': say({'type': 'call_answer', 'id': said['id'], 'problem': 'Robot is deaf'}); continue
+            say({'type': 'call_answer', 'id': said['id'], 'answer': 'answer to ' + said['offer']})
+            say({**call, 'state': 'on', 'until': 7201})
+        elif said['type'] == 'interrupt':
+            say({'type': 'interrupted', 'withdrawn': waiting})
+            waiting = []
+            status('idle')
+    sys.exit()
+if sys.argv[1] == 'launch' and os.path.exists(os.environ['SW8SHOP_HOME'] + '/fail-launch'):
+    sys.exit('robot cannot start now')
+if sys.argv[1] == 'launch' and os.path.exists(os.environ['SW8SHOP_HOME'] + '/slow-launch'):
+    time.sleep(2)
+if sys.argv[1] == 'answer':
+    if os.path.exists('answered-in-terminal'): sys.exit('This question was already answered in the terminal.')
+    with open(ask['events'], 'a') as f: f.write(json.dumps({'type': 'question_end', 'id': ask['question']}) + '\n')
+    print('{}')
+    sys.exit()
+if sys.argv[1] == 'control':
+    print(json.dumps({
+        'loud': {'options': {'loud': 'yes'}, 'restart': True},
+        'greet': {'input': 'hello\r'},
+        'sign-in': {'terminal': {'argv': ['/bin/sh', '-c', 'echo "PASSWORD?"; read x']}},
+    }[sys.argv[2]]))
+    sys.exit()
+if mode == 'signed-out':
+    with open(ask['events'], 'a') as f:
+        f.write(json.dumps({'type': 'signal', 'id': 'login', 'label': 'Login', 'text': 'Expired', 'tone': 'attention'}) + '\n')
+        f.write(json.dumps({'type': 'controls', 'ids': ['sign-in']}) + '\n')
+    sys.exit('sign in first')
+store = ask['data'] + '/'
+old, new, how = ask['session'], str(uuid.uuid4()), 'new'
+if ask['used']:
+    if not os.path.exists(store + old) or os.path.exists(os.environ['SW8SHOP_HOME'] + '/missing-conversation'):
+        with open(ask['events'], 'a') as f: f.write(json.dumps({'type': 'conversation_missing'}) + '\n')
+        sys.exit('robot cannot find its conversation')
+    how = 'fork' if ask['fork'] else 'resume'
+    if ask['fork']: shutil.copy(store + old, store + new)
+    else: new = old
+print(json.dumps({
+    'argv': [here + '/robot', how, new, store, ask['events'], ask['options'].get('loud', 'no')],
+    'session': new,
+    'setup': 'Robot asks if you trust this folder' if mode == 'setup' else None,
+}))

@@ -1,0 +1,55 @@
+<p>A sw8shop project is a folder with a team of AI agents. Follow these steps to install sw8shop, create a project and give its agents the first task.</p>
+<h2>1. Prepare an agent program</h2>
+<p>You need a Mac with Apple silicon, or a PC with Windows 11 on x64. sw8shop runs agent programs with your own account. Install at least one of these programs on that computer and sign in:</p>
+<ul>
+<li><a href="https://code.claude.com/docs">Claude Code</a></li>
+<li><a href="https://developers.openai.com/codex">Codex</a></li>
+<li><a href="https://antigravity.google/docs/getting-started/">Antigravity</a></li>
+</ul>
+<h2>2. Install sw8shop</h2>
+<p>Run this command in Terminal on a Mac, or in PowerShell on Windows:</p>
+<install>
+<h2>3. Open the app</h2>
+<p>On a Mac, the app is in the Applications folder of your home folder. To open it from Terminal, run <code>open ~/Applications/sw8shop.app</code>. On Windows, open <b>sw8shop</b> in the Start menu.</p>
+<h2>4. Install an addon</h2>
+<p>sw8shop needs an addon for each agent program, and it comes without addons.</p>
+<ol>
+<li>Click your computer in the sidebar.</li>
+<li>Open the <b>Addons</b> tab.</li>
+<li>Install the addon with the name of your agent program.</li>
+</ol>
+<p>Install <b>Files</b> too if you want to see the project's files in the app. You can install the <a href="/docs/addons/">other addons</a> later.</p>
+<h2>5. Plan the project</h2>
+<ol>
+<li>In the sidebar, choose <b>+ Start new project</b>.</li>
+<li>Under the text box, choose the agent program, a model and an effort level.</li>
+<li>Write what you want to build.</li>
+<li>If you have files for the project, add them with <b>+ Files or folders</b>.</li>
+<li>Send the message. A setup agent answers and asks for the facts that it needs.</li>
+<li>Read the proposal beside the chat. It shows the folders, the agents, what each agent owns, the rules and the addons.</li>
+<li>If you want changes, ask for them in the chat, or choose <b>Edit</b> and change the proposal yourself.</li>
+<li>Choose <b>Create project</b>. sw8shop creates nothing before this step.</li>
+</ol>
+<p>sw8shop puts the project into the folder <code>sw8shop</code> in your home folder. Before you create it, the project is a draft in the sidebar. To rename or delete a draft, right-click it.</p>
+<h2>6. Give the first task</h2>
+<p>Agents run under your user account and can change files and run commands. A new agent does much of this without a question, even if your own settings of the agent program are stricter. To make an agent ask more, choose a stricter <a href="/docs/permissions/">permission level</a> beside its message box first.</p>
+<p>All agents of the new project start and wait for a task. The app opens the chat of the first agent, which leads the team. If the proposal had a first task, it is in the message box. Read or change it, then press Enter. The agents can write to each other, so the lead can give work to the others.</p>
+<h2>7. Answer an agent</h2>
+<p>If an agent waits for you, the sidebar shows <b>!</b> and the question at its name. Open the agent and answer the card above the message box. If an agent of another project waits, a button in the sidebar names that project.</p>
+<p>You can close the app while the agents work. They work only while the computer is awake. If the computer slept and an agent stands still, send it a message.</p>
+<h2 id="existing">Use a folder that you already have</h2>
+<p>sw8shop can set up the project in an existing folder, such as a repository with your code.</p>
+<ol>
+<li>Choose <b>+ Start new project</b>.</li>
+<li>Add the folder with <b>+ Files or folders</b>, or write its path.</li>
+<li>Write that the project belongs in this folder, and say what the team must do. Send the message.</li>
+<li>Read the proposal. It names the files that change. The setup agent also finds your old conversations in the folder and proposes to continue them.</li>
+<li>Choose <b>Create project</b>. Your files stay where they are. sw8shop adds the team and its rules to <code>AGENTS.md</code> and keeps your text.</li>
+</ol>
+<h2>Other ways to start</h2>
+<ul>
+<li>If you want to know more about old conversations, read <a href="/docs/import/">Import agents</a>.</li>
+<li>If a folder is already a sw8shop project, for example from another computer, choose <b>Open existing project…</b>.</li>
+<li>If you want an empty project or prefer the terminal, <a href="/docs/projects/#terminal">create a project in a terminal</a>.</li>
+</ul>
+<p>Read <a href="/docs/projects/">Projects and agents</a> next.</p>

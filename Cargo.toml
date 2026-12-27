@@ -1,0 +1,50 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "tests"]
+
+[workspace.package]
+version = "0.1.31"
+edition = "2024"
+license-file = "LICENSE"
+publish = false
+
+# Every dependency version lives here. Crates use `{ workspace = true }`.
+[workspace.dependencies]
+sw8-protocol = { path = "crates/protocol" }
+sw8-contract = { path = "crates/contract" }
+sw8-platform = { path = "crates/platform" }
+sw8-terminal = { path = "crates/terminal" }
+sw8-daemon = { path = "crates/daemon" }
+sw8-discovery = { path = "crates/discovery" }
+sw8-peer = { path = "crates/peer" }
+anyhow = "1"
+base64 = "0.23"
+clap = { version = "4", features = ["derive"] }
+crossterm = "0.29"
+if-addrs = "0.15"
+# Pinned git revision: crates.io 0.2.2 has no OSC 7501 and no snapshot support.
+# The build script downloads a checksummed Ghostty VT source and builds it with Zig. A new Ghostty needs
+# its licence texts in crates/notices/texts/ghostty.txt.
+libghostty-vt = { git = "https://github.com/uzaaft/libghostty-rs", rev = "675952476a348431c333f1c9013e18cfe5e0c640", features = ["vendored"] }
+mdns-sd = { version = "0.23", default-features = false }
+nix = { version = "0.32", features = ["dir", "feature", "fs", "poll", "process", "signal", "socket", "term"] }
+portable-pty = "0.9"
+rusqlite = { version = "0.44", features = ["bundled", "uuid"] }
+semver = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = { version = "0.9", default-features = false, features = ["parse", "serde", "std"] }
+sha2 = "0.10"
+tokio = { version = "1", features = ["rt-multi-thread", "net", "fs", "io-util", "process", "sync", "time", "macros", "signal"] }
+# The Unix sockets of Windows. Rust's own are not stable there.
+uds_windows = "1"
+uuid = { version = "1", features = ["v4", "serde"] }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Networking_WinSock", "Win32_Security", "Win32_Storage_FileSystem", "Win32_System_Console", "Win32_System_Diagnostics_ToolHelp", "Win32_System_JobObjects", "Win32_System_LibraryLoader", "Win32_System_Registry", "Win32_System_SystemInformation", "Win32_System_Threading", "Win32_System_WindowsProgramming", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+
+[workspace.lints.clippy]
+dbg_macro = "warn"
+todo = "warn"
+
+# The daemon hashes all installed addons at its start. Without this a debug build needs 8 s for 200 MB.
+[profile.dev.package.sha2]
+opt-level = 3

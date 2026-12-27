@@ -1,0 +1,19 @@
+[package]
+name = "sw8-peer"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+serde = { workspace = true }
+sw8-platform = { workspace = true }
+sw8-protocol = { workspace = true }
+uuid = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }
+sw8-tests = { path = "../../tests" }

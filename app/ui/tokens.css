@@ -1,0 +1,61 @@
+/* sw8shop design tokens: warm paper, ink and wood.
+   Color means state and nothing else. Ink means "here": the selected thing, and the one place
+   that gets your keys. The app reads this file at build time: variables on :root only.
+   The panels of addons read these names too (contract 6), so a renamed or removed one needs a new
+   contract version. */
+:root {
+  /* Surfaces, from the frame to the work */
+  --frame: #efe3cd;     /* window, top bar, sidebar */
+  --tab: #e2d2b3;       /* selected row, quiet button */
+  --sheet: #fffaf0;     /* terminal and every section */
+  --field: #f8efdf;     /* composer, menus */
+  --hover: #e8dac0;
+  --line: #e0d2b8;      /* separates, carries no meaning */
+  --edge: #8a7154;      /* outline of a control, 3:1 on frame, tab, sheet and field */
+
+  /* Text */
+  --text: #33251b;
+  --muted: #665039;
+  --here: #33251b;      /* selected, focus, the main button */
+  --on-here: #fffaf0;
+
+  /* State of an agent. Always next to its word, or inside its own shape. */
+  --state-blocked: #9a3c06; /* needs the user. The only state that may fill a large area. */
+  --state-working: #2f7448;
+  --state-done: #26688f;
+  --state-idle: #6f57ad;
+  --state-waking: #8a6400;
+  --state-error: #ad2f28;
+  --state-unknown: #6d5d4e;
+  --state-asleep: #75685a;
+  --state-ended: #75685a;
+  --on-state: #fffaf0;
+
+  /* Terminal. Dark, because the programs in it choose colors for a dark ground. */
+  --term-bg: #2b2019;
+  --term-fg: #f3e7d3;
+  --term-cursor: #f7eedd;
+  --term-selection: #5a4535;
+
+  /* Type. System faces only. */
+  --ui: ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, "Cascadia Mono", Consolas, monospace;
+  --size-small: 12px;
+  --size-body: 13px;
+  --size-write: 14px;   /* composer */
+  --size-title: 22px;
+  --size-term: 12.5px;
+  --line-term: 1.6;
+
+  /* Shape */
+  --r-small: 6px;
+  --r-control: 8px;
+  --r-tile: 14px;       /* composer, sheet */
+
+  /* Geometry. One bar at the top and the sidebar at the left. The sheet starts at x = side and
+     y = bar, and ends at gap from the window's right and bottom. */
+  --bar: 48px;
+  --side: 240px;        /* sidebar, and the brand above it */
+  --gap: 12px;
+  --control: 30px;
+}

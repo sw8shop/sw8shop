@@ -1,0 +1,26 @@
+[package]
+name = "sw8-mobile"
+version = "0.1.31"
+edition = "2024"
+license-file = "../../LICENSE"
+publish = false
+
+# Its own workspace, like app/: the SSH crates stay out of the daemon's lock file and gate.
+[workspace]
+
+[lib]
+crate-type = ["staticlib"]
+
+[dependencies]
+anyhow = "1"
+russh = { version = "0.66", default-features = false, features = ["ring"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sw8-client = { path = "../../crates/client" }
+sw8-peer = { path = "../../crates/peer" }
+sw8-protocol = { path = "../../crates/protocol" }
+tokio = { version = "1", features = ["rt-multi-thread", "io-util", "net", "sync", "time", "macros"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+
+[profile.release]
+lto = "thin"

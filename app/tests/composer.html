@@ -1,0 +1,116 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>sw8shop composer test</title>
+<link rel="stylesheet" href="../ui/tokens.css">
+<link rel="stylesheet" href="../ui/composer.css">
+<script src="../ui/composer.js"></script>
+<div id="test"></div>
+<output id="result">Running…</output>
+<script>
+  // `flow.rs` runs this in the window. A controlled promise lets us change tabs before a reply.
+  const result = document.getElementById("result");
+  const check = (value, reason) => { if (!value) throw new Error(reason); };
+  const settled = () => new Promise((done) => setTimeout(done));
+  async function test() {
+    const root = document.getElementById("test");
+    const sent = [], modes = [];
+    let returns = 0;
+    const composer = createComposer(root, {
+      direct: active => modes.push(active),
+      enter: () => { returns++; key("Enter"); },
+      submit: text => new Promise((resolve, reject) => sent.push({ text, resolve, reject })),
+    });
+    const get = name => root.querySelector(".composer-" + name);
+    const box = get("message"), send = get("send");
+    const a = { key: "here/one/a", name: "app", canSend: true };
+    const b = { ...a, key: "here/two/a" };
+    const key = text => composer.directEdit(text === "Enter", "key", { key: { text } });
+    const screen = (value, full = false) => composer.observe({
+      cursor: [2 + value.length, 2, "bar"], size: { cols: 80, rows: 24 }, full,
+      lines: [[2, [{ x: 0, width: 2, text: "> " }, { x: 2, width: value.length, text: value }]]],
+    });
+    const edit = text => {
+      box.value = text;
+      box.dispatchEvent(new Event("input"));
+    };
+    const enter = options => box.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Enter", cancelable: true, ...options }));
+
+    check(root.querySelectorAll("textarea").length === 1 && root.hidden, "One composer, no target");
+    composer.setTarget(a);
+    check(send.disabled, "Empty message");
+    edit("İstanbul 🧭\n<pre>second line</pre>");
+    check(!root.querySelector("pre") && !sent.length, "Multiline text stays literal and local");
+    check(enter({ shiftKey: true }) && enter({ isComposing: true }), "Newline and IME");
+    check(!sent.length, "Neither submitted");
+    enter();
+    send.click();
+    enter();
+    await settled();
+    check(sent.length === 1 && sent[0].text === box.value && box.readOnly, "One submission while busy");
+
+    composer.setTarget(b);
+    check(!box.value, "Same name on another project starts empty");
+    edit("my second project");
+    sent[0].resolve();
+    await settled();
+    check(box.value === "my second project", "Late receipt clears only its original text");
+    composer.setTarget(a);
+    check(!box.value, "Cleared after receipt");
+    composer.setTarget(b);
+    send.click();
+    await settled();
+    sent[1].reject(Error("Delivery unknown"));
+    await settled();
+    check(box.value === "my second project" && get("notice").textContent === "Delivery unknown",
+      "Keep the message on uncertain delivery");
+    composer.setTarget(null);
+    composer.setTarget(b);
+    check(sent.length === 2, "No replay across detach");
+
+    composer.setTarget(a);
+    screen("", true);
+    composer.enterDirect();
+    key("a"); key("ğ");
+    check(!box.value && send.disabled, "Never display unconfirmed keys");
+    screen("a");
+    check(!box.value && send.disabled, "Wait for the complete echo");
+    screen("ağ");
+    check(box.value === "ağ" && !send.disabled, "Visible echo reaches the chat box");
+    key("Backspace"); screen("a");
+    check(box.value === "a", "Visible deletion");
+    send.click(); send.click();
+    check(returns === 1 && sent.length === 2 && !box.value, "Send is just one Enter on an echoed line");
+    screen("");
+    key("s"); screen("*");
+    check(!box.value && send.disabled, "Masked echo ignored");
+    key("Enter"); screen("");
+    key("x"); screen("x", true);
+    check(!box.value && send.disabled, "Repaint cancels the mirror");
+    key("Enter"); screen("");
+    key("a"); screen("a"); screen("");
+    check(!box.value && send.disabled, "The cursor moved away from a previously visible line");
+    composer.leaveDirect();
+    edit("one");
+    enter();
+    check(send.disabled && sent.length === 2, "Never append to unfinished direct input automatically");
+    get("checked").click();
+    check(!send.disabled && sent.length === 2, "Checking the line does not send");
+    composer.enterDirect();
+    composer.setTarget({ ...a, canSend: false, reason: "Observer" });
+    check(!composer.isDirect() && !modes.at(-1) && box.readOnly, "Control lost");
+    composer.setTarget({ ...a, private: true });
+    screen("");
+    composer.enterDirect();
+    key("x"); screen("x");
+    check(!box.value && send.disabled, "No mirror in an auth prompt");
+    composer.setTarget(a);
+    check(box.value === "one", "Restore original text");
+    composer.setTarget({ ...a, key: "here/one/new" });
+    check(!box.value && sent.length === 2, "New launch gets no old input");
+  }
+  test().then(() => result.textContent = "Passed", error => {
+    result.textContent = error.message;
+    throw error;
+  });
+</script>

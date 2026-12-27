@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Antigravity · sw8shop docs</title>
+<meta name="description" content="The official Antigravity addon for sw8shop.">
+<link rel="canonical" href="https://sw8shop.com/docs/addons/antigravity/">
+<meta property="og:title" content="Antigravity · sw8shop docs">
+<meta property="og:description" content="The official Antigravity addon for sw8shop.">
+<meta property="og:site_name" content="sw8shop">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sw8shop.com/docs/addons/antigravity/">
+<meta property="og:image" content="https://sw8shop.com/images/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="sw8shop. Your project folder keeps its agents.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f7eedd">
+<link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/tektur-latin-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top wrap">
+  <a class="logo" href="/" aria-label="sw8shop home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 5 371 63" role="img" aria-label="sw8shop">
+  <path fill="currentColor" fill-rule="evenodd" d="M7 47V5l16 10V5l16 10V5l18 11v31zM11 20h12v10h-12zM26 20h12v10h-12zM41 20h12v10h-12zM11 33h12v10h-12zM26 33h12v10h-12zM41 33h12v10h-12zM3 51h58v8h-58zM14.5 23.5h2.5v4h-2.5zM19 23.5h2.5v4h-2.5zM28.5 23.5h2.5v4h-2.5zM33 23.5h2.5v4h-2.5zM42.5 23.5h2.5v4h-2.5zM47 23.5h2.5v4h-2.5zM14.5 36.5h2.5v4h-2.5zM19 36.5h2.5v4h-2.5zM28.5 36.5h2.5v4h-2.5zM33 36.5h2.5v4h-2.5zM42.5 36.5h2.5v4h-2.5zM47 36.5h2.5v4h-2.5z"/><path fill="#e8743b" fill-rule="evenodd" d="M26 33h12v10h-12zM28.5 36.5h2.5v4h-2.5zM33 36.5h2.5v4h-2.5z"/>
+  <g transform="translate(74 59) scale(0.0657)"><g transform="scale(1 -1)" fill="currentColor"><path transform="translate(0 0)" d="M45 0V116H405V239H45V454L151 560H547V444H187V327H547V103L444 0Z"/><path transform="translate(592 0)" d="M117 0 30 560H173L233 120H270L348 506H492L570 120H607L667 560H810L723 0H495L420 360L345 0Z"/><path transform="translate(1432 0)" d="M208 413H454V584H208ZM192 116H476V309H192ZM146 0 38 108V298L123 366L58 417V592L166 700H496L604 592V417L539 366L624 298V108L516 0Z"/><path transform="translate(2094 0)" d="M45 0V116H405V239H45V454L151 560H547V444H187V327H547V103L444 0Z"/><path transform="translate(2686 0)" d="M52 0V700H194V560H458L568 450V0H426V440H194V0Z"/><path transform="translate(3306 0)" d="M45 106V454L151 560H449L555 454V106L449 0H151ZM187 116H413V444H187Z"/><path transform="translate(3906 0)" d="M52 -140V560H461L575 446V114L461 0H194V-140ZM433 440H194V120H433Z"/></g></g>
+</svg></a>
+  <nav aria-label="Main"><a href="/docs/" aria-current="true">Docs</a> <a href="/docs/install/">Install</a></nav>
+</header>
+<div class="docs wrap">
+  <nav aria-label="Docs"><ul>
+    <li><a href="/docs/">Getting started</a></li>
+    <li><a href="/docs/install/">Installation</a></li>
+    <li><a href="/docs/projects/">Projects and agents</a></li>
+    <li><a href="/docs/import/">Import agents</a></li>
+    <li><a href="/docs/chat/">Chat, terminal and calls</a></li>
+    <li><a href="/docs/permissions/">Permissions</a></li>
+    <li><a href="/docs/connect/">Connect a computer</a></li>
+    <li><a href="/docs/iphone/">iPhone</a></li>
+    <li><a href="/docs/addons/">Addons</a></li>
+    <li><a class="sub" href="/docs/addons/claude-code/">Claude Code</a></li>
+    <li><a class="sub" href="/docs/addons/codex/">Codex</a></li>
+    <li><a class="sub" href="/docs/addons/antigravity/" aria-current="page">Antigravity</a></li>
+    <li><a class="sub" href="/docs/addons/files/">Files</a></li>
+    <li><a class="sub" href="/docs/addons/notes/">Notes</a></li>
+    <li><a class="sub" href="/docs/addons/machines/">Machine store</a></li>
+    <li><a class="sub" href="/docs/addons/dictation/">Dictation</a></li>
+    <li><a href="/docs/commands/">Commands</a></li>
+    <li><a href="/docs/update/">Update and remove</a></li>
+    <li><a href="/docs/help/">When something does not work</a></li>
+    <li><a href="/docs/security/">Security and privacy</a></li>
+  </ul></nav>
+  <main id="main"><article>
+<h1>Antigravity</h1>
+<p>This addon runs Google Antigravity agents. It can also plan new projects with you. It uses Antigravity's command line program, <code>agy</code>.</p>
+<h2>Set up</h2>
+<ol>
+<li><a href="https://antigravity.google/docs/getting-started/">Install Antigravity</a> on the computer that runs the agents.</li>
+<li>Click the computer in the sidebar, open its <b>Addons</b> tab and open <b>Antigravity account</b>.</li>
+<li>Choose <b>Sign in</b> and approve the login in your browser with your Google account.</li>
+<li>Paste the code that the browser shows. Antigravity keeps the login on that computer.</li>
+</ol>
+<p>If Antigravity is signed out or Google refuses the login, <b>Sign in</b> also shows under <b>⋯</b> at the top of the chat. If the agent did not start for this reason, start it again after you sign in. If Google refused the login during a conversation, send your message again.</p>
+<h2>Chat and terminal</h2>
+<p>To open the same conversation in Antigravity's own terminal, choose <b>⋯</b> at the top of the chat, then <b>Open its terminal</b>.</p>
+<p>If you have not trusted a folder in Antigravity, the agent first asks in the chat if you trust it. sw8shop keeps your yes on that computer and changes no setting of Antigravity. A new project in your projects folder, or one from a draft, needs no question.</p>
+<p>If you stop a turn, a message that Antigravity had not read stays in the conversation. Antigravity reads it with your next message, so do not send it again.</p>
+<h2>Conversations</h2>
+<p>Antigravity keeps each conversation in its own folder on the computer. The project folder gets a copy after each turn, so the conversation moves with the project. The list of <code>agy</code> also shows these conversations.</p>
+<p>If you stop an agent in the middle of a turn, the project does not have the rest of that turn yet. Start the agent once before you copy the project folder. The rest of the turn is then in the project.</p>
+<p>If the same conversation continued in two places, sw8shop opens the newer one. The older one stays in the project's data, with <code>kept</code> in its name.</p>
+<p>If you remove an agent or delete the project's <code>.sw8shop</code>, the conversation stays in Antigravity's folder, <code>~/.gemini/antigravity-cli</code>. To delete it there, find its ID with <code>agy conversations list</code>. Then run <code>agy conversations clean --yes ID</code>.</p>
+<h2>Full access</h2>
+<p>With the permission level <b>Full access</b>, the agent does everything without a question. Antigravity applies a change to or from this level only when it starts, and the chat says so. To apply it at once, restart the agent.</p>
+<p class="next">Next: <a href="/docs/addons/files/">Files</a></p>
+  </article></main>
+</div>
+<footer><div class="wrap">sw8shop <a href="/privacy/">Privacy</a></div></footer>
+<script src="/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Machine store · sw8shop docs</title>
+<meta name="description" content="The official Machine store addon for sw8shop.">
+<link rel="canonical" href="https://sw8shop.com/docs/addons/machines/">
+<meta property="og:title" content="Machine store · sw8shop docs">
+<meta property="og:description" content="The official Machine store addon for sw8shop.">
+<meta property="og:site_name" content="sw8shop">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sw8shop.com/docs/addons/machines/">
+<meta property="og:image" content="https://sw8shop.com/images/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="sw8shop. Your project folder keeps its agents.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f7eedd">
+<link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/tektur-latin-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top wrap">
+  <a class="logo" href="/" aria-label="sw8shop home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 5 371 63" role="img" aria-label="sw8shop">
+  <path fill="currentColor" fill-rule="evenodd" d="M7 47V5l16 10V5l16 10V5l18 11v31zM11 20h12v10h-12zM26 20h12v10h-12zM41 20h12v10h-12zM11 33h12v10h-12zM26 33h12v10h-12zM41 33h12v10h-12zM3 51h58v8h-58zM14.5 23.5h2.5v4h-2.5zM19 23.5h2.5v4h-2.5zM28.5 23.5h2.5v4h-2.5zM33 23.5h2.5v4h-2.5zM42.5 23.5h2.5v4h-2.5zM47 23.5h2.5v4h-2.5zM14.5 36.5h2.5v4h-2.5zM19 36.5h2.5v4h-2.5zM28.5 36.5h2.5v4h-2.5zM33 36.5h2.5v4h-2.5zM42.5 36.5h2.5v4h-2.5zM47 36.5h2.5v4h-2.5z"/><path fill="#e8743b" fill-rule="evenodd" d="M26 33h12v10h-12zM28.5 36.5h2.5v4h-2.5zM33 36.5h2.5v4h-2.5z"/>
+  <g transform="translate(74 59) scale(0.0657)"><g transform="scale(1 -1)" fill="currentColor"><path transform="translate(0 0)" d="M45 0V116H405V239H45V454L151 560H547V444H187V327H547V103L444 0Z"/><path transform="translate(592 0)" d="M117 0 30 560H173L233 120H270L348 506H492L570 120H607L667 560H810L723 0H495L420 360L345 0Z"/><path transform="translate(1432 0)" d="M208 413H454V584H208ZM192 116H476V309H192ZM146 0 38 108V298L123 366L58 417V592L166 700H496L604 592V417L539 366L624 298V108L516 0Z"/><path transform="translate(2094 0)" d="M45 0V116H405V239H45V454L151 560H547V444H187V327H547V103L444 0Z"/><path transform="translate(2686 0)" d="M52 0V700H194V560H458L568 450V0H426V440H194V0Z"/><path transform="translate(3306 0)" d="M45 106V454L151 560H449L555 454V106L449 0H151ZM187 116H413V444H187Z"/><path transform="translate(3906 0)" d="M52 -140V560H461L575 446V114L461 0H194V-140ZM433 440H194V120H433Z"/></g></g>
+</svg></a>
+  <nav aria-label="Main"><a href="/docs/" aria-current="true">Docs</a> <a href="/docs/install/">Install</a></nav>
+</header>
+<div class="docs wrap">
+  <nav aria-label="Docs"><ul>
+    <li><a href="/docs/">Getting started</a></li>
+    <li><a href="/docs/install/">Installation</a></li>
+    <li><a href="/docs/projects/">Projects and agents</a></li>
+    <li><a href="/docs/import/">Import agents</a></li>
+    <li><a href="/docs/chat/">Chat, terminal and calls</a></li>
+    <li><a href="/docs/permissions/">Permissions</a></li>
+    <li><a href="/docs/connect/">Connect a computer</a></li>
+    <li><a href="/docs/iphone/">iPhone</a></li>
+    <li><a href="/docs/addons/">Addons</a></li>
+    <li><a class="sub" href="/docs/addons/claude-code/">Claude Code</a></li>
+    <li><a class="sub" href="/docs/addons/codex/">Codex</a></li>
+    <li><a class="sub" href="/docs/addons/antigravity/">Antigravity</a></li>
+    <li><a class="sub" href="/docs/addons/files/">Files</a></li>
+    <li><a class="sub" href="/docs/addons/notes/">Notes</a></li>
+    <li><a class="sub" href="/docs/addons/machines/" aria-current="page">Machine store</a></li>
+    <li><a class="sub" href="/docs/addons/dictation/">Dictation</a></li>
+    <li><a href="/docs/commands/">Commands</a></li>
+    <li><a href="/docs/update/">Update and remove</a></li>
+    <li><a href="/docs/help/">When something does not work</a></li>
+    <li><a href="/docs/security/">Security and privacy</a></li>
+  </ul></nav>
+  <main id="main"><article>
+<h1>Machine store</h1>
+<p>This addon adds a <b>Machine store</b> tab to the page of the computer and to each project that uses it. The tab shows your machines with their memory, CPU, GPU and disk. In a project, it also shows which machines the project uses.</p>
+<p>A machine is one of these:</p>
+<ul>
+<li>This computer</li>
+<li>A remote sw8shop, which is another computer with sw8shop that you <a href="/docs/connect/">connected</a></li>
+<li>An SSH host, which is a computer without sw8shop that you reach with <code>ssh</code></li>
+</ul>
+<h2>The list of machines</h2>
+<p>sw8shop keeps one list for the whole computer, so every project shows the same machines. A remote sw8shop joins the list when you connect to it. Add an SSH host in the tab or in a terminal:</p>
+<pre class="terminal" tabindex="0">sw8shop machine ls
+sw8shop machine add TARGET [NAME]
+sw8shop machine rename TARGET [NAME]
+sw8shop machine remove TARGET</pre>
+<p><code>TARGET</code> is the name that you give to <code>ssh</code>: an alias from your SSH settings, or <code>user@host</code>. Set up the login and the host key on this computer first. <a href="/docs/connect/">Connect a computer</a> shows how. If the machine is already in the list, <code>add</code> changes nothing. <code>rename</code> without a <code>NAME</code> removes the name.</p>
+<p>In the tab, <b>Rename</b> changes the name. <b>Remove</b> asks you, then takes the machine out of the list and out of every project of this computer. A remote sw8shop also disappears from the sidebar. Your <code>ssh</code> login there stays. If you add the machine again, it is a new machine and on only in that project.</p>
+<h2>Memory, CPU, GPU and disk</h2>
+<p>The tab reads the values when it opens and when you choose <b>Refresh</b>. It reads other machines through your own <code>ssh</code> and asks for no password. If a connection or login fails, the tab shows this beside the machine. On Linux, it shows GPU values only for NVIDIA cards. We have not tested Linux.</p>
+<h2>Machines of a project</h2>
+<p>Turn machines on or off for each project. The agents of the project learn about the machines that are on, and connect to them with <code>ssh</code>. The switch does not block access: an agent can still reach a machine that is off if your <code>ssh</code> can.</p>
+<pre class="terminal" tabindex="0">sw8shop addon run machines list
+sw8shop addon run machines add TARGET [NAME]
+sw8shop addon run machines values [TARGET]</pre>
+<p>If an agent adds a machine, it is on for the agent's project and off for the others. <code>values</code> without a <code>TARGET</code> reads this computer. Outside a project, run <code>sw8shop addon run --computer machines values</code>.</p>
+<p>The project folder keeps only the IDs of its machines, without addresses or logins. If you move the project to another computer, its remote sw8shops stay on and its SSH hosts are off.</p>
+<h2>Change from SSH store</h2>
+<p>Machine store replaces SSH store. In a project that used SSH store, run these commands:</p>
+<pre class="terminal" tabindex="0">sw8shop addon disable ssh
+sw8shop addon enable machines</pre>
+<p>When Machine store runs there for the first time, it takes over the addresses of SSH store and turns them on for that project.</p>
+<p class="next">Next: <a href="/docs/addons/dictation/">Dictation</a></p>
+  </article></main>
+</div>
+<footer><div class="wrap">sw8shop <a href="/privacy/">Privacy</a></div></footer>
+<script src="/site.js"></script>
+</body>
+</html>

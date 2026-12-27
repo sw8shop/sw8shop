@@ -1,0 +1,32 @@
+<p>An addon adds a feature to a project, such as an agent program or a tab for its files. Install an addon once on each computer, then turn it on in each project that needs it.</p>
+<h2>Official addons</h2>
+<table>
+<thead><tr><th scope="col">Addon</th><th scope="col">What it does</th></tr></thead>
+<tbody><tr><td><a href="/docs/addons/claude-code/">Claude Code</a></td><td>Runs Claude Code agents and plans new projects.</td></tr>
+<tr><td><a href="/docs/addons/codex/">Codex</a></td><td>Runs Codex agents and plans new projects.</td></tr>
+<tr><td><a href="/docs/addons/antigravity/">Antigravity</a></td><td>Runs Google Antigravity agents and plans new projects.</td></tr>
+<tr><td><a href="/docs/addons/files/">Files</a></td><td>Shows the project's folders and files.</td></tr>
+<tr><td><a href="/docs/addons/notes/">Notes</a></td><td>Reads and edits the project's Markdown notes.</td></tr>
+<tr><td><a href="/docs/addons/machines/">Machine store</a></td><td>Shows the machines of this computer with their memory, CPU, GPU and disk, and which of them the project uses.</td></tr>
+<tr><td><a href="/docs/addons/dictation/">Dictation</a></td><td>Turns your speech into text in an agent's message box, and lets you call agents such as Claude Code.</td></tr></tbody></table>
+<h2>Install an addon</h2>
+<ol>
+<li>Click the computer in the sidebar and open its <b>Addons</b> tab.</li>
+<li>Choose <b>Install</b> beside the addon.</li>
+<li>Open a project, then its <b>Addons</b> tab, and tick the addon.</li>
+</ol>
+<pre>sw8shop addon ls --official
+sw8shop addon install notes
+sw8shop addon enable notes --project shop
+sw8shop addon disable notes --project shop
+sw8shop addon update
+sw8shop addon uninstall notes</pre>
+<p>Every project on a computer uses the newest version that is installed there. <code>addon update</code> updates all official addons. If you turn an addon off in a project, its data in the project stays.</p>
+<p>The project folder records which addons the project uses. If one is missing on a computer, the project's <b>Addons</b> tab offers to install it.</p>
+<h2>Uninstall an addon</h2>
+<p><code>addon uninstall</code> refuses an addon that a project on this computer uses. To take it out of all projects too, choose <b>Uninstall…</b> in the computer's <b>Addons</b> tab, or add <code>--everywhere</code>. This stops the agents of the addon and ends its calls. The app first shows what it stops and deletes.</p>
+<p>The data of the addon in a project stays. Its agents stay too, with their conversations, and can start again after you install the addon again.</p>
+<h2>Addons from others</h2>
+<p>An addon runs programs with all rights of your user account. Install only addons that you trust. Before sw8shop installs an addon that is not from sw8shop, it asks you. An agent cannot answer this question.</p>
+<pre>sw8shop addon install ./FOLDER</pre>
+<open><p>To make your own, read <a href="/docs/addons/write/">Write an addon</a>.</p></open>

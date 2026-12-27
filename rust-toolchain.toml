@@ -1,0 +1,5 @@
+# For rustup. The lints and the format of the gate belong to this version.
+[toolchain]
+channel = "1.99.0"
+profile = "minimal"
+components = ["clippy", "rustfmt"]

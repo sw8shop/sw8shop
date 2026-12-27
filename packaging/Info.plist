@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleIdentifier</key><string>sw8shop</string>
+	<key>CFBundleName</key><string>sw8shop</string>
+	<key>CFBundlePackageType</key><string>APPL</string>
+	<key>CFBundleExecutable</key><string>sw8-app</string>
+	<key>CFBundleIconFile</key><string>AppIcon</string>
+	<key>CFBundleShortVersionString</key><string>@VERSION@</string>
+	<key>CFBundleVersion</key><string>@VERSION@</string>
+	<key>NSHighResolutionCapable</key><true/>
+	<key>NSLocalNetworkUsageDescription</key><string>sw8shop finds your other computers on the local network.</string>
+	<key>NSMicrophoneUsageDescription</key><string>sw8shop turns what you say into text in the message box, on the computer of the agent.</string>
+	<key>NSBonjourServices</key><array><string>_sw8shop._tcp</string></array>
+</dict>
+</plist>

@@ -1,0 +1,8 @@
+id = "system-info"
+name = "System info"
+version = "0.1.0"
+
+[[actions]]
+id = "platform"
+title = "Show operating system and architecture"
+command = ["uname", "-srm"]

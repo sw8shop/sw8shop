@@ -1,0 +1,12 @@
+#!/bin/sh
+# Keeps the shared target small: each changed dependency leaves its old build there, until the disk is full.
+# One build of the whole gate has about 5 GB. git runs this before each push, scripts/check.sh before the gate.
+cd "$(dirname "$0")/../.."
+[ "$(du -sk target/debug 2>/dev/null | cut -f1)" -gt 10000000 ] 2>/dev/null || exit 0
+# Not under a build or a test that runs. The next push tries again.
+pgrep -x 'cargo|rustc' >/dev/null && exit 0
+pgrep -f "$PWD/target/debug/" >/dev/null && exit 0
+echo "target/debug is over 10 GB: cleaning it"
+# In one step out of the way, because a build can start while the files go.
+mv target/debug "target/old-$$" && rm -rf target/old-*
+exit 0

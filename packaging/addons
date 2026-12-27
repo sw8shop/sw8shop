@@ -1,0 +1,9 @@
+# The addons that a release contains, one id a line. Each one is built from addons/<id>: crate sw8-addon-<id>,
+# program sw8shop-<id>, package folder package/.
+claude
+codex
+antigravity
+files
+notes
+machines
+dictation

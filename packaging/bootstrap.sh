@@ -1,0 +1,63 @@
+#!/bin/sh
+# Installs sw8shop for this user, or upgrades it:  curl -fsSL https://sw8shop.com/install | sh
+# scripts/package.sh puts the release key in place of @KEYS@. The installed sw8shop updates itself.
+# It is a function, so that an incomplete download runs nothing.
+main() {
+  set -eu
+  fail() { echo "sw8shop: $1" >&2; exit 1; }
+  # The release has files only for Apple silicon. Another computer would download them and then fail.
+  [ "$(uname -s)-$(uname -m)" = Darwin-arm64 ] || fail "this needs a Mac with Apple silicon"
+  url=https://sw8shop.com/updates/stable bin=$HOME/.local/bin
+  work=$(mktemp -d)
+  trap 'rm -rf "$work"' EXIT
+  trap 'exit 1' HUP INT TERM
+  cd "$work"
+  echo '@KEYS@' >allowed_signers
+  # The files are not checked until SHA256SUMS is: the size limit keeps a bad source from filling the disk,
+  # and the time limit keeps a stalled one from holding the install forever.
+  get() {
+    curl -fsSL --proto =https --max-filesize 500000000 --max-time 900 -o "$1" "$url/$1" || fail "cannot download $1"
+  }
+  get_signed() {
+    get "$1"
+    awk -v f="$1" '$2 == f' SHA256SUMS | shasum -a 256 -c - >/dev/null 2>&1 || fail "$1 is not the signed file"
+  }
+  get SHA256SUMS
+  get SHA256SUMS.sig
+  ssh-keygen -Y verify -f allowed_signers -I sw8shop -n sw8shop-release -s SHA256SUMS.sig <SHA256SUMS >/dev/null 2>&1 ||
+    fail "the release has no valid signature of the sw8shop release key"
+  get_signed release.json
+  version=$(plutil -extract version raw -o - release.json)
+  echo "downloading sw8shop $version"
+  mkdir -p "$bin"
+  # Beside its place, so that each file moves there by a rename.
+  new=$(mktemp -d "$bin/.sw8shop-XXXXXX")
+  for file in "sw8shop-$version-macos-arm64.tar.gz" "sw8shop-app-$version-macos-arm64.tar.gz"; do
+    get_signed "$file"
+    tar -xzf "$file" -C "$new"
+  done
+  "$new/sw8shop" install "$new"
+
+  # No shell profile is changed. A link in a usual folder of the PATH does the same.
+  case ":$PATH:" in
+    *":$bin:"*) ;;
+    *)
+      for dir in "$HOME/bin" /opt/homebrew/bin /usr/local/bin; do
+        case ":$PATH:" in *":$dir:"*) ;; *) continue ;; esac
+        [ ! "$dir/sw8shop" -ef "$bin/sw8shop" ] || break
+        if [ -w "$dir" ] && [ ! -e "$dir/sw8shop" ] && [ ! -L "$dir/sw8shop" ] && ln -s "$bin/sw8shop" "$dir/sw8shop"; then
+          echo "linked $dir/sw8shop"
+          break
+        fi
+      done
+      ;;
+  esac
+  found=$(command -v sw8shop || true)
+  if [ -z "$found" ]; then
+    echo "To run sw8shop by name, paste this and open a new terminal:"
+    echo "  echo 'export PATH=\"\$HOME/.local/bin:\$PATH\"' >>~/.zprofile"
+  elif [ ! "$found" -ef "$bin/sw8shop" ]; then
+    echo "another sw8shop comes first in your PATH: $found"
+  fi
+}
+main </dev/null

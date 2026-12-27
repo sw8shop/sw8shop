@@ -1,0 +1,44 @@
+<p>You can build an official addon from its source and install your build in place of ours.</p>
+<h2>What you need</h2>
+<p>Install the tools that <a href="/docs/build/">Build from source</a> lists, and sw8shop. You need the source of sw8shop too, because it has the script that packs an addon.</p>
+<h2>The source of an addon</h2>
+<p>Each addon has its own repository, <code>https://github.com/sw8shop/addon-ID</code>. <code>ID</code> is <code>claude</code>, <code>codex</code>, <code>antigravity</code>, <code>files</code>, <code>notes</code>, <code>machines</code> or <code>dictation</code>.</p>
+<p>This example uses Notes. Put both folders beside each other:</p>
+<pre>git clone https://github.com/sw8shop/sw8shop.git
+git clone https://github.com/sw8shop/addon-notes.git</pre>
+<h2>The contract</h2>
+<p>The contract is the part of sw8shop that addons and sw8shop agree on. It is the crate <code>sw8-contract</code> in <a href="https://github.com/sw8shop/sw8shop/tree/main/crates/contract">the source of sw8shop</a>. An addon does not contain it. Its <code>Cargo.toml</code> names one version of it by a tag or a commit of that repository, and Cargo downloads it at the build. The number <code>manifest_version</code> in <code>package/sw8shop-addon.toml</code> says which version of the contract the addon needs.</p>
+<h2>Build and test</h2>
+<pre>cd addon-notes
+cargo build
+cargo test</pre>
+<p>These two commands are not enough for Dictation, which needs the tools of sw8shop's setup. <a href="/docs/build/">Run the setup</a> in the folder <code>sw8shop</code>, then <a href="#pack">pack Dictation</a>.</p>
+<h2 id="pack">Pack your build</h2>
+<ol>
+<li>Raise the version in <code>Cargo.toml</code> and in <code>package/sw8shop-addon.toml</code> above ours, then run <code>cargo build</code> once, which updates <code>Cargo.lock</code>.</li>
+<li>Commit your changes. Only committed files under <code>package/</code> go into the package.</li>
+<li>Run the script of sw8shop. It builds the addon, writes an archive into the folder <code>out</code> and prints a list entry, which you can ignore.</li>
+</ol>
+<p>On a Mac:</p>
+<pre>cd ../sw8shop
+mkdir out
+sh packaging/pack-addon.sh ../addon-notes out "$HOME/.local/bin/sw8shop"</pre>
+<p>On Windows, in PowerShell:</p>
+<pre>cd ..\sw8shop
+New-Item -ItemType Directory -Force out
+powershell -ExecutionPolicy Bypass -File packaging\pack-addon.ps1 ..\addon-notes out "$env:USERPROFILE\.local\bin\sw8shop.exe"</pre>
+<h2 id="install">Install your build</h2>
+<p>Unpack the archive and install the folder. The version in the file name is yours:</p>
+<p>On a Mac:</p>
+<pre>tar -xzf out/sw8shop-addon-notes-*.tar.gz -C out
+sw8shop addon install ./out/sw8shop-addon-notes</pre>
+<p>On Windows, in PowerShell:</p>
+<pre>tar.exe -xzf (Get-Item out\sw8shop-addon-notes-*.tar.gz) -C out
+sw8shop addon install ./out/sw8shop-addon-notes</pre>
+<p>sw8shop asks you first, because the addon is not from sw8shop. An agent cannot agree. Then turn the addon on in your project if it is not on there:</p>
+<pre>sw8shop addon enable notes --project shop</pre>
+<p><code>sw8shop addon update</code> replaces your build when we publish a higher version.</p>
+<h2 id="back">Go back to the official addon</h2>
+<p>Install ours over your build:</p>
+<copy>sw8shop addon install notes</copy>
+<p>What the addon keeps on this computer and in your projects stays. sw8shop refuses the command while your build runs, so stop the agents and calls that use it first.</p>

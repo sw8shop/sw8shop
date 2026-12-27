@@ -1,0 +1,13 @@
+/target
+/dist
+# Private notes
+/docs
+/.tools
+# This folder as a sw8shop project, with its agents' conversations
+/.sw8shop
+.DS_Store
+*.db
+*.sock
+*.log
+.env*
+.claude/settings.local.json

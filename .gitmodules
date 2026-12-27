@@ -1,0 +1,21 @@
+[submodule "addons/claude"]
+	path = addons/claude
+	url = https://github.com/sw8shop/addon-claude.git
+[submodule "addons/codex"]
+	path = addons/codex
+	url = https://github.com/sw8shop/addon-codex.git
+[submodule "addons/files"]
+	path = addons/files
+	url = https://github.com/sw8shop/addon-files.git
+[submodule "addons/notes"]
+	path = addons/notes
+	url = https://github.com/sw8shop/addon-notes.git
+[submodule "addons/machines"]
+	path = addons/machines
+	url = https://github.com/sw8shop/addon-machines.git
+[submodule "addons/dictation"]
+	path = addons/dictation
+	url = https://github.com/sw8shop/addon-dictation.git
+[submodule "addons/antigravity"]
+	path = addons/antigravity
+	url = https://github.com/sw8shop/addon-antigravity.git

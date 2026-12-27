@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "id": "a683156d-84e4-4144-a480-d6fc47754173",
+  "name": "old",
+  "addons": {
+    "robot": null
+  },
+  "agents": [
+    {
+      "id": "79a97819-1715-458a-bab8-6a380dba4344",
+      "name": "x",
+      "provider": "robot",
+      "used": true,
+      "session": {
+        "id": "ad86d352-f09e-42b0-94d7-e1921d95f262",
+        "copied": false
+      }
+    }
+  ]
+}

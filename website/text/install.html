@@ -1,0 +1,32 @@
+<p>Run this command in Terminal on a Mac, or in PowerShell on Windows:</p>
+<install>
+<h2>Supported systems</h2>
+<p>sw8shop supports macOS on Apple silicon and Windows 11 on x64. It does not support Intel Macs, Windows on Arm or Linux.</p>
+<p>We do not know the oldest macOS version that works. We have not tested Windows 10. It needs at least OpenSSH 8.1 to check the signature.</p>
+<h2>What it installs</h2>
+<p>The installer puts these files on a Mac:</p>
+<table>
+<thead><tr><th scope="col">What</th><th scope="col">Where</th></tr></thead>
+<tbody><tr><td>Command line tool</td><td><code>~/.local/bin/sw8shop</code></td></tr>
+<tr><td>App</td><td><code>~/Applications/sw8shop.app</code></td></tr>
+<tr><td>Data</td><td><code>~/.sw8shop</code></td></tr></tbody></table>
+<p>It puts these files on Windows:</p>
+<table>
+<thead><tr><th scope="col">What</th><th scope="col">Where</th></tr></thead>
+<tbody><tr><td>Command line tool</td><td><code>%USERPROFILE%\.local\bin\sw8shop.exe</code></td></tr>
+<tr><td>App</td><td><code>%USERPROFILE%\.local\bin\sw8-app.exe</code>, in the Start menu as <b>sw8shop</b></td></tr>
+<tr><td>Data</td><td><code>%USERPROFILE%\.sw8shop</code></td></tr></tbody></table>
+<p>In these docs, <code>.sw8shop</code> in your home folder holds the data of the computer. Each project folder has its own <code>.sw8shop</code> with the data of the project.</p>
+<p>On Windows, the folder <code>.local\bin</code> also gets <code>sw8shop-uninstall.ps1</code> and Microsoft's console for the terminals. The console has the files <code>conpty.dll</code> and <code>OpenConsole.exe</code>, and its license.</p>
+<p>The installer does not install <a href="/docs/addons/">addons</a> or agent programs. Install at least one agent program and sign in with your own account: <a href="https://code.claude.com/docs">Claude Code</a>, <a href="https://developers.openai.com/codex">Codex</a> or <a href="https://antigravity.google/docs/getting-started/">Antigravity</a>.</p>
+<closed><p>sw8shop is under the license MITNC-1.0, also called MIT + NO CLAUDE.</closed><open><p>sw8shop's source is public under <a href="https://github.com/sw8shop/sw8shop/blob/main/LICENSE">MITNC-1.0</a>, also called MIT + NO CLAUDE. You can <a href="/docs/build/">build it yourself</a>.</open> Everyone may use, change and pass on sw8shop, except Anthropic and those who act for it. You may use sw8shop with Claude Code for your own work. Parts made by others keep their own licenses. All these texts are in <code>sw8shop-LICENSES.txt</code> beside the command line tool.</p>
+<h2>What the script does</h2>
+<ol>
+<li>The script downloads the release for your system from <code>sw8shop.com</code>.</li>
+<li>It checks the signature and the checksums with <code>ssh-keygen</code>. If one is wrong, it installs nothing.</li>
+<li>The new <code>sw8shop</code> installs itself in the places above. If sw8shop already runs, the new version replaces it, and the agents start again in their conversations. If the new version fails to start, the old version stays.</li>
+<li>On a Mac, if <code>sw8shop</code> is not in your <code>PATH</code>, it adds a link or prints the line to add. On Windows, it adds the folder to your user <code>PATH</code>.</li>
+</ol>
+<p>The script installs sw8shop for your user only and needs no administrator rights. It does not change your shell profile on a Mac. You can read <a href="/install">the macOS script</a> or <a href="/install.ps1">the Windows script</a> before you run it.</p>
+<p>Apple has not notarized the app, and the Windows programs are not signed. Windows SmartScreen does not ask. If Smart App Control is on, it can block them.</p>
+<p>To update or uninstall sw8shop, see <a href="/docs/update/">Update and remove</a>.</p>

@@ -1,0 +1,91 @@
+<p>Almost everything that sw8shop does in the app also works in a terminal. You can start a call only in the app. Agents can use most of these commands, and <a href="/docs/permissions/">Permissions</a> lists the exceptions. <code>sw8shop --help</code> lists them, and <code>sw8shop agent prompt --help</code> explains one.</p>
+<ul>
+<li>In a project's folder, a command means that project. Elsewhere, add <code>--project NAME</code>.</li>
+<li><code>--json</code> gives the output as JSON for a script.</li>
+<li>A command starts sw8shop in the background if it does not run, except over <code>ssh</code>.</li>
+<li><code>sw8shop --skill</code> prints the guide for agents. An agent outside sw8shop, such as Claude Desktop, can read it to work with your projects.</li>
+</ul>
+<h2>Projects</h2>
+<table>
+<thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead>
+<tbody><tr><td><code>sw8shop project create shop</code></td><td>Makes an empty project that is off. The name must be free on this computer. <code>--path FOLDER</code> uses that folder.</td></tr>
+<tr><td><code>sw8shop project open ~/code/shop</code></td><td>Opens a folder that is a project already.</td></tr>
+<tr><td><code>sw8shop project ls</code></td><td>Lists the projects.</td></tr>
+<tr><td><code>sw8shop project on shop</code></td><td>Turns the project on and starts its agents.</td></tr>
+<tr><td><code>sw8shop project off shop</code></td><td>Ends everything in the project. Agents and chats stay.</td></tr>
+<tr><td><code>sw8shop project rename shop store</code></td><td>Changes the name. The folder keeps its name.</td></tr>
+<tr><td><code>sw8shop project delete shop</code></td><td>Ends the project and forgets it. The folder stays, unless you add <code>--trash</code>.</td></tr>
+<tr><td><code>sw8shop project settings continue-after-limit on</code></td><td>Lets agents <a href="/docs/chat/#limit">go on</a> after a usage limit. Without a value, <code>project settings</code> shows the settings.</td></tr>
+<tr><td><code>sw8shop project conversations FOLDER</code></td><td>Lists old conversations that can become <a href="/docs/import/">agents</a>.</td></tr></tbody></table>
+<h2>Agents</h2>
+<table>
+<thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead>
+<tbody><tr><td><code>sw8shop agent add amy --provider claude</code></td><td>Adds an agent. Also <code>--model</code>, <code>--effort</code>, <code>--folder</code> and <code>--continue ID</code>.</td></tr>
+<tr><td><code>sw8shop agent ls</code></td><td>Lists the agents with their state, model, context and time of the last call to the model. <code>--archived</code> also lists archived agents.</td></tr>
+<tr><td><code>sw8shop agent start amy</code></td><td>Starts a stopped agent. <code>--new</code> starts a new conversation.</td></tr>
+<tr><td><code>sw8shop agent stop amy</code></td><td>Stops it until you start it again.</td></tr>
+<tr><td><code>sw8shop agent restart amy</code></td><td>Starts its program again in the same conversation.</td></tr>
+<tr><td><code>sw8shop agent archive amy</code></td><td>Puts it away. <code>agent unarchive amy</code> brings it back.</td></tr>
+<tr><td><code>sw8shop agent rename amy bea</code></td><td>Changes the name.</td></tr>
+<tr><td><code>sw8shop agent set amy --model MODEL</code></td><td>Changes <code>--model</code>, <code>--effort</code>, <code>--permission</code>, <code>--folder</code> or <code>--auto-compact</code>. Several names, such as <code>amy bea</code>, get the same change. <code>agent chat amy --json</code> lists the values.</td></tr>
+<tr><td><code>sw8shop agent compact amy "keep the plan"</code></td><td>Compacts the <a href="/docs/chat/#context">context</a>. The text is optional, and Codex takes none.</td></tr>
+<tr><td><code>sw8shop agent clear amy</code></td><td>Starts a new, empty conversation. <code>--back ID</code> returns to the old one.</td></tr>
+<tr><td><code>sw8shop agent clone amy bea</code></td><td>Adds an agent with the same settings and a copy of the conversation. Both go on separately.</td></tr>
+<tr><td><code>sw8shop agent remove amy</code></td><td>Takes it out of the project. You cannot bring it back. Archive it instead if you may want it back.</td></tr>
+<tr><td><code>sw8shop agent update-cli</code></td><td>Shows or <a href="/docs/update/#cli">updates</a> the agent programs.</td></tr></tbody></table>
+<h2>Talk with an agent</h2>
+<table>
+<thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead>
+<tbody><tr><td><code>sw8shop agent prompt amy "TEXT"</code></td><td>Sends a message. <code>--file PATH</code> adds a file, <code>--wait</code> waits for the end of the turn and prints the last message, and <code>-</code> reads the text from stdin.</td></tr>
+<tr><td><code>sw8shop agent wait amy bea</code></td><td>Waits for the agents and prints the state and last message of each. <code>--any</code> returns at the first one, and <code>--until idle</code> waits for one state. <code>blocked</code> is <b>Needs you</b> in the app. The others are <code>idle</code>, <code>working</code>, <code>error</code>, <code>stopped</code>, <code>limit</code> and <code>done</code>. Only addons from others use <code>done</code>.</td></tr>
+<tr><td><code>sw8shop agent chat amy</code></td><td>Prints the conversation. <code>--last 3</code> prints the last three messages of the agent. <code>--around ID</code> and <code>--after ID</code> read at a message.</td></tr>
+<tr><td><code>sw8shop agent search "TEXT"</code></td><td><a href="/docs/chat/#search">Searches</a> the conversations of the project.</td></tr>
+<tr><td><code>sw8shop agent interrupt amy</code></td><td>Stops the turn. <code>--send-now</code> ends only the running step, so that the agent reads the waiting messages.</td></tr>
+<tr><td><code>sw8shop agent attach amy</code></td><td>Opens its terminal in yours. Ctrl-] leaves it. <code>--observe</code> only watches.</td></tr>
+<tr><td><code>sw8shop agent mode amy structured</code></td><td>Moves it back to the chat. <code>terminal</code> moves it into its terminal.</td></tr>
+<tr><td><code>sw8shop agent read amy</code></td><td>Prints the last lines of its terminal.</td></tr>
+<tr><td><code>sw8shop agent send-keys amy 2 enter</code></td><td>Presses keys in its terminal.</td></tr>
+<tr><td><code>sw8shop agent control amy CONTROL</code></td><td>Uses a control of its addon, such as <code>remote_on</code> of Claude Code. Without a control, it lists the ones that fit now.</td></tr>
+<tr><td><code>sw8shop agent dictate amy FILE.wav</code></td><td>Turns a recording into text in the message box.</td></tr>
+<tr><td><code>sw8shop agent hang-up amy</code></td><td>Ends your call with it.</td></tr></tbody></table>
+<h2>Addons</h2>
+<table>
+<thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead>
+<tbody><tr><td><code>sw8shop addon ls</code></td><td>In a project, lists its addons and their actions. Elsewhere, lists the installed ones. <code>--official</code> lists the official ones.</td></tr>
+<tr><td><code>sw8shop addon install files</code></td><td>Installs the newest official one on this computer. <code>./FOLDER</code> installs one from a folder.</td></tr>
+<tr><td><code>sw8shop addon enable files</code></td><td>Adds it to the project. <code>addon disable files</code> takes it out.</td></tr>
+<tr><td><code>sw8shop addon update</code></td><td>Updates the official addons.</td></tr>
+<tr><td><code>sw8shop addon uninstall files</code></td><td>Removes it from this computer.</td></tr>
+<tr><td><code>sw8shop addon run machines values</code></td><td>Runs an action of an addon.</td></tr></tbody></table>
+<h2>Other computers</h2>
+<table>
+<thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead>
+<tbody><tr><td><code>sw8shop machine find</code></td><td>Lists computers on your local network and on Tailscale.</td></tr>
+<tr><td><code>sw8shop machine connect me@studio.local</code></td><td>Connects a <a href="/docs/connect/">computer with sw8shop</a>.</td></tr>
+<tr><td><code>sw8shop machine add me@server</code></td><td>Adds a machine without sw8shop that you reach with <code>ssh</code>.</td></tr>
+<tr><td><code>sw8shop machine ls</code></td><td>Lists the machines.</td></tr>
+<tr><td><code>sw8shop machine rename me@server build</code></td><td>Gives it another name.</td></tr>
+<tr><td><code>sw8shop machine remove me@server</code></td><td>Takes it out of the list.</td></tr>
+<tr><td><code>sw8shop machine logins</code></td><td>Lists the phones and computers that can log in here. <code>--remove NAME</code> ends such a login.</td></tr></tbody></table>
+<h2>Terminals and notifications</h2>
+<table>
+<thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead>
+<tbody><tr><td><code>sw8shop terminal start -- npm run dev</code></td><td>Runs a command in the background of the project.</td></tr>
+<tr><td><code>sw8shop terminal ls</code></td><td>Lists the terminals.</td></tr>
+<tr><td><code>sw8shop terminal attach ID</code></td><td>Opens one in yours. Ctrl-] leaves it.</td></tr>
+<tr><td><code>sw8shop terminal kill ID</code></td><td>Ends it.</td></tr>
+<tr><td><code>sw8shop notify "TEXT"</code></td><td>Sends you a notification. <code>--image FILE</code> adds a PNG, JPEG or GIF up to 10 MB.</td></tr></tbody></table>
+<h2>This computer</h2>
+<table>
+<thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead>
+<tbody><tr><td><code>sw8shop usage</code></td><td>Shows how much of each <a href="/docs/chat/#limit">limit</a> of your accounts is used.</td></tr>
+<tr><td><code>sw8shop settings</code></td><td>Shows the settings of this computer.</td></tr>
+<tr><td><code>sw8shop settings notifications off</code></td><td>Turns notifications <code>on</code> or <code>off</code>.</td></tr>
+<tr><td><code>sw8shop settings discovery off</code></td><td>Shows or hides this computer on the local network.</td></tr>
+<tr><td><code>sw8shop settings start-at-login on</code></td><td>Starts sw8shop when you log in to this computer. See <a href="/docs/projects/#login">Start at login</a>.</td></tr>
+<tr><td><code>sw8shop settings auto-update on</code></td><td>Lets sw8shop install updates by itself.</td></tr>
+<tr><td><code>sw8shop settings projects-folder ~/code</code></td><td>Sets the folder for new projects.</td></tr>
+<tr><td><code>sw8shop update</code></td><td>Installs the newest version. See <a href="/docs/update/">Update and remove</a>.</td></tr>
+<tr><td><code>sw8shop uninstall</code></td><td>Removes sw8shop, on a Mac.</td></tr>
+<tr><td><code>sw8shop daemon status</code></td><td>Shows if sw8shop runs. <code>daemon stop</code> stops it with all agents.</td></tr>
+<tr><td><code>sw8shop daemon firewall</code></td><td>Shows on a Mac if the firewall lets the sound of calls in directly.</td></tr></tbody></table>

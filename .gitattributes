@@ -1,0 +1,2 @@
+# Files have the same line ends in every clone, also on Windows.
+* text=auto eol=lf

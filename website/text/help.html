@@ -1,0 +1,35 @@
+<h2>An agent does not start</h2>
+<p>Read the reason in its chat, then do the action for it:</p>
+<ul>
+<li>If the agent must sign in, choose <b>Sign in</b> in its chat or under <b>⋯</b> at the top. You can also open the account page of its addon in the computer's <b>Addons</b> tab.</li>
+<li>If the agent program is missing, install <a href="https://code.claude.com/docs">Claude Code</a>, <a href="https://developers.openai.com/codex">Codex</a> or <a href="https://antigravity.google/docs/getting-started/">Antigravity</a> on the computer of the agent. Then choose <b>Try again</b>.</li>
+<li>If the addon is missing, install it in the project's <b>Addons</b> tab.</li>
+<li>If the conversation is not on this computer, copy the whole project folder again with the hidden <code>.sw8shop</code>. If you do not have it, choose <b>Start with a new conversation</b>.</li>
+</ul>
+<h2>An agent does not answer</h2>
+<ol>
+<li>Hold the pointer over the sign of the agent in the sidebar to see its state.</li>
+<li>If the state is <b>Needs you</b>, open the agent and answer its question.</li>
+<li>If the state is <b>Stopped</b>, choose <b>Start agent</b>. If the project is off, turn it on with its switch in the sidebar.</li>
+<li>If the provider's limit stopped the agent, send a message after the <a href="/docs/chat/#limit">reset</a>.</li>
+<li>If the computer slept during the turn, send the agent a message.</li>
+<li>If this does not help, open the agent's <a href="/docs/chat/#terminal">terminal</a> to see more, or choose <b>Restart agent</b> in its menu. Its conversation stays.</li>
+</ol>
+<h2>sw8shop refuses a message</h2>
+<p>sw8shop shows the reason and sends nothing. Usually the agent still starts, or its terminal shows a dialog. Answer the dialog, choose <b>Back to chat</b> and send the message again.</p>
+<h2>A computer does not connect</h2>
+<p>sw8shop shows what is missing. <a href="/docs/connect/">Connect a computer</a> has the steps for each case. Check first that <code>ssh NAME</code> logs in without a question in a terminal, and that sw8shop runs on the other computer.</p>
+<h2>The agents did not start after a restart of the computer</h2>
+<p>Open the app or run a <code>sw8shop</code> command on that computer. To let sw8shop start by itself after each login, turn on <a href="/docs/projects/#login">Start at login</a>.</p>
+<h2>The terminal does not find sw8shop</h2>
+<p>Open a new terminal window. If this does not help, use the full path. It is <code>~/.local/bin/sw8shop</code> on a Mac and <code>%USERPROFILE%\.local\bin\sw8shop.exe</code> on Windows.</p>
+<h2>sw8shop does not run</h2>
+<p>This command shows if sw8shop runs in the background:</p>
+<pre>sw8shop daemon status</pre>
+<p>If it does not run, open the app or run <code>sw8shop project ls</code>. Do this on the computer itself, because a command over <code>ssh</code> does not start sw8shop.</p>
+<p>Errors are in <code>.sw8shop/logs/daemon.log</code> in your home folder. The file can name your projects, so look through it before you send it to somebody.</p>
+<p>To stop sw8shop with all agents and terminals of the computer, run <code>sw8shop daemon stop</code>. After the next start, the agents continue their conversations.</p>
+<h2>A call has bad sound</h2>
+<p>If the agent runs on a Mac, run <code>sw8shop daemon firewall</code> there. It shows if the firewall lets the sound in directly. If the network is weak, use another one. See <a href="/docs/addons/dictation/">Dictation</a>.</p>
+<h2>Report a problem</h2>
+<p>Write to <a href="mailto:privacy@sw8shop.com">privacy@sw8shop.com</a>. Include the version from <code>sw8shop --version</code>, your system, what you did and what happened. Do not include passwords, keys or private conversations.</p>

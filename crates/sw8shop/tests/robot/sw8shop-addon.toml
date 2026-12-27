@@ -1,0 +1,47 @@
+id = "robot"
+name = "Robot"
+version = "1.0.0"
+guide = "Robot agents only beep."
+manifest_version = 12
+
+[[actions]]
+id = "beep"
+title = "Beep"
+command = ["echo", "beep"]
+
+[[actions]]
+id = "echo"
+title = "Echo"
+command = ["cat"]
+
+[[actions]]
+id = "page"
+title = "Only for the page"
+command = ["true"]
+guide = false
+
+[agent]
+command = ["bin/adapter"]
+plan = true
+history = true
+read = true
+
+[[agent.controls]]
+id = "loud"
+title = "Speak loudly"
+
+[[agent.controls]]
+id = "greet"
+title = "Greet"
+
+[[agent.controls]]
+id = "sign-in"
+title = "Sign in"
+setup = true
+
+[setup]
+title = "Robot account"
+command = ["bin/adapter", "setup"]
+
+[dictation]
+command = ["bin/adapter", "dictation"]

@@ -1,0 +1,73 @@
+<p>You can build sw8shop from its source on a Mac or on Windows. The source is public under the MITNC-1.0 license.</p>
+<h2>What you need</h2>
+<p>On a Mac you need:</p>
+<ul>
+<li>Apple silicon</li>
+<li>Apple's command line tools: <code>xcode-select --install</code></li>
+<li><a href="https://rustup.rs">Rust through rustup</a></li>
+<li><code>jq</code>, which macOS 15 and later include</li>
+</ul>
+<p>On Windows you need:</p>
+<ul>
+<li>Windows 11 on x64</li>
+<li>Git for Windows</li>
+<li>The Build Tools for Visual Studio with the workload <b>Desktop development with C++</b></li>
+<li><a href="https://rustup.rs">Rust through rustup</a></li>
+</ul>
+<p>With everything built, the folder takes about 7 GB.</p>
+<h2>Get the source</h2>
+<pre>git clone --recurse-submodules https://github.com/sw8shop/sw8shop.git
+cd sw8shop</pre>
+<p>The official addons are submodules in <code>addons/</code>.</p>
+<h2>Build</h2>
+<p>On a Mac, run the setup once. It downloads Zig, CMake and the parts that Dictation needs into <code>.tools/</code>, which can take a while. Then build the command line tool and the app:</p>
+<pre>./scripts/setup.sh
+./scripts/package.sh</pre>
+<p>On Windows, one command runs the setup and builds both:</p>
+<copy>powershell -ExecutionPolicy Bypass -File scripts\package.ps1</copy>
+<p>The archives are in <code>dist/</code>. The build needs no signing key. It does not build the addons. <a href="/docs/addons/build/">Build an addon</a> shows that.</p>
+<h2>Run the tests</h2>
+<p>The checks run on a Mac. This command checks the format and the code, builds and runs all tests, also those of the addons:</p>
+<copy>./scripts/check.sh</copy>
+<p>To run only the tests of sw8shop, or of one part such as <code>sw8-daemon</code>:</p>
+<pre>./scripts/test.sh
+./scripts/test.sh sw8-daemon</pre>
+<h2 id="try">Try it apart from your own sw8shop</h2>
+<p>A build that you start by hand uses the data of the sw8shop that you have installed, with its projects and agents. To keep them apart, give the build a folder of its own. Keep the path short, because macOS limits a socket path to 103 bytes.</p>
+<p>On a Mac:</p>
+<pre>export SW8SHOP_HOME=$(mktemp -d /tmp/sw8-XXXXXX)
+unset SW8SHOP_TERMINAL
+target/release/sw8shop project ls
+target/release/sw8shop daemon stop
+rm -r "$SW8SHOP_HOME"; unset SW8SHOP_HOME</pre>
+<p>On Windows, in PowerShell:</p>
+<pre>$env:SW8SHOP_HOME = "$env:TEMP\sw8-try"
+New-Item -ItemType Directory $env:SW8SHOP_HOME
+target\release\sw8shop.exe project ls
+target\release\sw8shop.exe daemon stop
+Remove-Item -Recurse -Force $env:SW8SHOP_HOME; Remove-Item env:SW8SHOP_HOME</pre>
+<p><code>daemon stop</code> ends the build before you delete the folder.</p>
+<h2 id="install">Install your build</h2>
+<p>Your build takes the place of the installed sw8shop. Run one of these commands in a normal terminal, not in a terminal of sw8shop and not over <code>ssh</code>. It builds and installs. All agents stop and start again in their conversations.</p>
+<p>On a Mac:</p>
+<copy>./scripts/package.sh --install</copy>
+<p>On Windows:</p>
+<copy>powershell -ExecutionPolicy Bypass -File scripts\package.ps1 -Install</copy>
+<p>On Windows, this adds nothing to the <code>PATH</code>, the Start menu or Installed apps. The installer does.</p>
+<p>To go back to the official sw8shop, run the <a href="/docs/install/">install command</a> again.</p>
+<h2 id="differs">What differs in your build</h2>
+<ul>
+<li><b>Name.</b> <code>sw8shop --version</code> and the computer's <b>Settings</b> say <b>own build</b>.</li>
+<li><b>Updates.</b> Your build never updates itself, and you cannot turn <b>Install updates automatically</b> on. <code>sw8shop update</code> still works: it replaces your build with our release.</li>
+<li><b>Signature.</b> On a Mac, your build is signed ad hoc. macOS sees a new app after each build and asks again for the microphone and notifications. To avoid this, sign with your own certificate: make one with the name <code>sw8shop</code> in a keychain, and set <code>SW8SHOP_SIGNING_KEYCHAIN</code> to that keychain before you build.</li>
+<li><b>Addons.</b> Your build installs the official addons from <code>sw8shop.com</code>, as ours does.</li>
+<li><b>Your own releases.</b> To take updates and official addons from your own source, write its <code>https://</code> or <code>file://</code> address into <code>~/.sw8shop/update/url</code>. Write the line <code>sw8shop ssh-ed25519 PUBLIC_KEY</code> of the key that signs them into <code>~/.sw8shop/update/allowed_signers</code>.</li>
+</ul>
+<h2 id="iphone">The iPhone app</h2>
+<p>You need a Mac with Xcode. In the source folder, run:</p>
+<pre>mobile/scripts/setup.sh
+open mobile/sw8shop.xcodeproj</pre>
+<p>Xcode builds the app, and downloads the WebRTC library at the first build. The Simulator needs no Apple account.</p>
+<p>To run the app on your own iPhone, you need your own Apple team. Write <code>DEVELOPMENT_TEAM = TEAM_ID</code> into <code>mobile/Team.xcconfig</code>, with the ID of your team. Git ignores this file. Then choose a bundle ID of your own in the project.</p>
+<h2>License</h2>
+<p>sw8shop is under <a href="https://github.com/sw8shop/sw8shop/blob/main/LICENSE">MITNC-1.0</a>, also called MIT + NO CLAUDE. Everyone may use, change and pass on sw8shop, except Anthropic and those who act for it. You may use sw8shop with Claude Code for your own work. Parts made by others keep their own licenses.</p>

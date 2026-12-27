@@ -1,0 +1,90 @@
+.sw8-composer {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 3px var(--gap) var(--gap);
+  background: var(--sheet);
+  color: var(--text);
+  font: var(--size-body)/1.4 var(--ui);
+}
+.sw8-composer[hidden], .sw8-composer [hidden] { display: none !important; }
+.composer-card {
+  border: 1px solid var(--edge);
+  border-radius: var(--r-tile);
+  background: var(--field);
+}
+.composer-card:has(.composer-message:focus) {
+  outline: 2px solid var(--here);
+  outline-offset: -1px;
+}
+.sw8-composer textarea {
+  display: block;
+  box-sizing: border-box;
+  border: none;
+  resize: none;
+  margin: 0;
+  outline: none;
+  background: transparent;
+  color: var(--here);
+  caret-color: var(--here);
+  overflow-wrap: anywhere;
+  padding: 11px 6px 11px 14px;
+  flex: 1;
+  min-width: 0;
+  font: var(--size-write)/1.45 var(--ui);
+  max-height: min(28vh, calc(8lh + 16px));
+}
+.sw8-composer textarea:read-only { color: var(--text); }
+.composer-rows { font-size: var(--size-small); }
+.composer-rows:not(:empty) { border-bottom: 1px solid var(--line); }
+.composer-rows .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 40px; box-sizing: border-box; padding: 6px 6px 6px 14px; }
+.composer-rows .row > span:first-of-type { overflow-wrap: anywhere; }
+.composer-rows .acts { display: flex; gap: 8px; margin-left: auto; }
+.composer-rows .failed { max-height: 84px; overflow: auto; }
+.composer-rows .reason { color: var(--state-blocked); }
+.composer-rows .waits { color: var(--muted); }
+.composer-rows .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--state-error); }
+.composer-rows .dot.off { background: var(--muted); }
+.composer-rows .time { font-variant-numeric: tabular-nums; }
+.composer-rows .last { color: var(--state-blocked); }
+.composer-rows .level { flex: 1 1 24px; min-width: 24px; max-width: 80px; height: 4px; border-radius: 2px; background: var(--tab); overflow: hidden; }
+.composer-rows .level i { display: block; width: 0; height: 100%; background: var(--here); }
+.composer-files { display: flex; flex-wrap: wrap; gap: 6px; max-height: 118px; box-sizing: border-box; padding: 8px 10px 0; overflow: auto; }
+.composer-files:empty { display: none; }
+.composer-line { display: flex; align-items: flex-end; gap: 8px; padding-right: 6px; }
+.composer-notice { display: block; padding: 8px 14px 0; color: var(--muted); font-size: var(--size-small); overflow-wrap: anywhere; }
+.sw8-composer button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: 5px;
+  border: none;
+  border-radius: var(--r-control);
+  margin: 0 0 6px;
+  padding: 0 12px;
+  min-height: var(--control);
+  cursor: pointer;
+  font: 650 var(--size-body)/1.2 var(--ui);
+  color: var(--on-here);
+  background: var(--here);
+}
+.sw8-composer button:focus-visible { outline: 2px solid var(--here); outline-offset: 2px; }
+.sw8-composer button:hover { background: var(--text); }
+.sw8-composer button:disabled { color: var(--muted); background: var(--tab); cursor: default; opacity: 1; }
+.sw8-composer button:not(.composer-send) { color: var(--text); background: var(--tab); border: 1px solid var(--edge); }
+@media (max-height: 610px) {
+  .sw8-composer { padding-bottom: 6px; }
+  .sw8-composer textarea { max-height: min(21vh, 100px); }
+}
+.composer-rows .acts button { min-height: 28px; margin: 0; padding: 0 10px; font-size: var(--size-small); }
+.sw8-composer .composer-rows button.strong { color: var(--on-here); background: var(--here); border-color: var(--here); }
+.sw8-composer :is(.composer-mic, .composer-add) { width: 32px; padding: 0; }
+.sw8-composer .composer-mic:disabled { opacity: .45; }
+@media (pointer: coarse) {
+  .composer-rows .acts button, .sw8-composer .composer-send { min-height: 44px; }
+  .composer-rows .failed { max-height: 210px; }
+  .composer-line > button { margin-top: 6px; }
+  .composer-rows .row { flex-wrap: nowrap; }
+  .composer-rows .row:has(.reason, .says) { flex-wrap: wrap; }
+  .sw8-composer :is(.composer-mic, .composer-add) { width: 44px; min-height: 44px; }
+}

@@ -1,0 +1,32 @@
+[package]
+name = "sw8-platform"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[features]
+# The daemon's socket. The other users of this crate stay without tokio.
+tokio = ["dep:tokio"]
+# Files below one folder without following links, for the addons of files and notes.
+folder = [
+    "windows-sys/Wdk_Foundation",
+    "windows-sys/Wdk_Storage_FileSystem",
+    "windows-sys/Win32_Storage_FileSystem",
+    "windows-sys/Win32_System_IO",
+    "windows-sys/Win32_System_Ioctl",
+    "windows-sys/Win32_System_SystemServices",
+]
+
+[dependencies]
+tokio = { workspace = true, optional = true }
+
+[target.'cfg(unix)'.dependencies]
+nix = { workspace = true }
+
+[target.'cfg(windows)'.dependencies]
+uds_windows = { workspace = true }
+windows-sys = { workspace = true }
+
+[lints]
+workspace = true

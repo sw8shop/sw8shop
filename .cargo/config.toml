@@ -1,0 +1,16 @@
+[env]
+# Ghostty VT is built with the Zig that scripts/setup.sh installs.
+ZIG = { value = ".tools/zig/zig", relative = true }
+# A parser bug must stop the daemon, not corrupt its memory.
+LIBGHOSTTY_VT_SYS_OPTIMIZE = "ReleaseSafe"
+# Ghostty's build asks git for the tag of the repository around the build folder, and refuses a tag of
+# ours on HEAD, such as contract-7 or v0.1.16.
+GIT_CEILING_DIRECTORIES = { value = "", relative = true }
+
+# A debug build keeps the line numbers for a panic's backtrace in our crates and no other debug
+# information, which keeps the target folder small.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false

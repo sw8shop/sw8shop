@@ -1,0 +1,50 @@
+#!/usr/bin/python3
+import json, os, re, signal, subprocess, sys, time, uuid
+how, me, store, events, loud = sys.argv[1:]
+mode = open('mode').read() if os.path.exists('mode') else ''
+with open('starts', 'a') as f: f.write(f'{how} {me}\n')
+def say(text): print(text.upper() if loud == 'yes' else text, flush=True)
+def status(s): sys.stdout.write(f'\x1b]7501;state={s}\x1b\\'); sys.stdout.flush()
+def event(**e):
+    with open(events, 'a') as f: f.write(json.dumps(e) + '\n')
+if mode == 'setup':
+    status('blocked:kind=permission'); say('TRUST?')
+    sys.stdin.readline()
+    say('TRUSTED')
+    open(store + 'trusted', 'a').close()
+if mode == 'late-event':
+    # Its prompt is there before the conversation is reported.
+    status('idle')
+    while not os.path.exists('event-now'): time.sleep(0.02)
+if mode != 'no-event':
+    event(type='session', id=str(uuid.uuid4()) if mode == 'wrong-id' else me, source=how)
+event(type='signal', id='rc', label='Remote', text='Connected', tone='ok')
+status('idle')
+if mode == 'stubborn':
+    signal.signal(signal.SIGHUP, signal.SIG_IGN); signal.signal(signal.SIGTERM, signal.SIG_IGN)
+def lines():
+    try: yield from sys.stdin
+    except OSError: pass
+for line in lines():
+    line = re.sub(r'\x1b\[(I|20[01]~)', '', line.strip())
+    status('working')
+    event(type='turn', state='started')
+    open(store + me, 'a').close()
+    time.sleep(0.05)
+    word = line.split(' ')
+    if word[0] == 'remember': open(store + me, 'w').write(word[1]); say('OK')
+    elif line == 'recall': say('WORD=' + open(store + me).read())
+    elif line == 'clear': me = str(uuid.uuid4()); event(type='session', id=me, source='clear'); say('CLEARED')
+    elif line == 'silent':
+        while not os.path.exists('go'): time.sleep(0.02)
+    elif line == 'block': status('blocked:kind=permission'); say('ANSWER=' + sys.stdin.readline().strip())
+    elif word[0] == 'run':
+        # Like a real agent: each command in a session of its own.
+        p = subprocess.run(line[4:], shell=True, start_new_session=True, stdin=-3, stdout=-1, stderr=-2, text=True)
+        open('output', 'w').write(p.stdout); say(f'CODE={p.returncode}')
+    elif line == 'job':
+        job = subprocess.Popen(['/bin/sleep', '60'], stdin=-3, stdout=-3, stderr=-3, start_new_session=True)
+        say(f'JOB={job.pid};')
+    elif line == 'end job': job.kill(); job.wait(); say('ENDED')
+    else: say('?' + line)
+    status('done')

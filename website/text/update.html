@@ -1,0 +1,29 @@
+<h2>Update sw8shop</h2>
+<p>If a new version is available, <b>Update sw8shop</b> shows under the computer in the sidebar, on the phone too. Click it and confirm. If agents work at that moment, you can choose <b>Update when they are idle</b>.</p>
+<pre>sw8shop update --check
+sw8shop update
+sw8shop update --when-idle
+sw8shop update --cancel</pre>
+<ul>
+<li><code>update --check</code> looks for a new version and installs nothing.</li>
+<li><code>update</code> installs the new version at once.</li>
+<li><code>update --when-idle</code> waits until no agent on the computer works, then installs it.</li>
+<li><code>update --cancel</code> ends this waiting.</li>
+</ul>
+<p>An update also updates the official addons. It stops all agents and terminals. The agents then start again in their conversations. The commands that you started with <code>terminal start</code> do not start again. If the app is open, close it and open it again to use the new version.</p>
+<h3>Automatic updates</h3>
+<p>sw8shop looks for a new version when it starts and once a day. You cannot turn this off. By default, it installs nothing without your click.</p>
+<p>To install updates automatically, turn on <b>Install updates automatically</b> in the computer's <b>Settings</b>, which the gear beside its name opens, or run <code>sw8shop settings auto-update on</code>. sw8shop then waits until the agents are idle and no terminal, draft or addon page is open.</p>
+<p>Versions up to 0.1.12 cannot update themselves. Run the <a href="/docs/install/">install command</a> again.</p>
+<h2>Update an addon</h2>
+<p>An addon can get a new version before the next version of sw8shop. Choose <b>Update</b> in the computer's <b>Addons</b> tab, or run <code>sw8shop addon update</code>. The update stops no agent. A running agent uses the new version after its next start.</p>
+<h2 id="cli">Update an agent program</h2>
+<p>If a new version of Claude Code, Codex or Antigravity is available, the sidebar shows a row such as <b>Update Codex</b>. Click it to install the new version. The agents of that program restart in their conversations. If some of them work, choose <b>Update when they are idle</b>. <b>Update now</b> stops their turns.</p>
+<pre>sw8shop agent update-cli
+sw8shop agent update-cli codex --when-idle</pre>
+<p><code>agent update-cli</code> without a name shows the versions. If sw8shop cannot update a program itself, for example one from Homebrew, it shows the command to run. For Codex from npm on Windows, it shows no update.</p>
+<h2 id="uninstall">Uninstall sw8shop</h2>
+<p>On a Mac, close the app and run this command in Terminal:</p>
+<pre>sw8shop uninstall</pre>
+<p>On Windows, open Settings &gt; Apps &gt; Installed apps and uninstall <b>sw8shop</b>.</p>
+<p>This stops all agents and removes the programs and the start at login. Your projects and the folder <code>.sw8shop</code> in your home folder stay. If you install sw8shop again, it uses them. To delete everything, see <a href="/privacy/">Privacy</a>.</p>

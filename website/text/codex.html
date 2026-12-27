@@ -1,0 +1,43 @@
+<p>This addon runs Codex agents and keeps their conversations in the project folder. It can also plan new projects with you.</p>
+<h2>Set up</h2>
+<p>Install Codex on the computer that runs the agents, and sign in there. To check the login, click the computer in the sidebar and open its <b>Addons</b> tab. Then open <b>Codex account</b>.</p>
+<h2>Calls</h2>
+<p>You can call every Codex agent in the app, on a computer and on the phone. Choose <b>Call</b> at the top of the chat, and <b>Hang up</b> to end the call. The agent continues its work during the call. The chat shows what you asked it by voice.</p>
+<ul>
+<li>A call uses your ChatGPT login and counts toward its usage limit. It needs no API key.</li>
+<li>The sound goes directly between your device and OpenAI.</li>
+<li>Answer approvals and questions in the chat. You cannot answer them by voice.</li>
+<li>You can have one call at a time. A new call ends the old one, even on another device.</li>
+<li>A call ends after 2 hours, or after 60 seconds without a connection. It also ends when you hang up, close the app, or stop or restart the agent.</li>
+</ul>
+<p>To end a call in a terminal, run <code>sw8shop agent hang-up NAME</code>. You can start a call only in the app.</p>
+<h2>Codex's shared server</h2>
+<p>All Codex agents run on the shared Codex server of the computer. Your own Codex sessions use the same server. If it does not run, sw8shop starts it, and never stops it. If you turned <code>daemon_auto_start</code> off in Codex, start the server yourself.</p>
+<h2>Remote Control</h2>
+<p>With Remote Control, you use your Codex conversations from another device. It needs a ChatGPT login and does not work with an API key.</p>
+<ol>
+<li>Open Codex in a terminal with <code>codex</code>.</li>
+<li>Type <code>/rc</code>.</li>
+<li>Choose <b>Enable</b>. To turn it off, choose <b>Disable</b> in the same menu.</li>
+<li>To add a device, choose <b>Add device</b> and type the code that Codex shows on that device.</li>
+</ol>
+<p>The setting applies to all Codex conversations on the computer, so sw8shop has no switch for it. Codex keeps the setting after a restart of its server.</p>
+<p>Do not use <code>codex remote-control stop</code>. It stops the shared server and every Codex agent.</p>
+<h2>Trust a folder</h2>
+<p>If a Codex agent starts in a folder that Codex does not know, its chat can ask <b>Do you trust this folder?</b> Codex asks this if the folder is in a Git repository or has settings for Codex in <code>.codex</code>.</p>
+<ul>
+<li><b>Trust this folder</b> starts the agent. Codex then loads the settings and programs of the project, such as MCP servers and hooks. They can run without a question.</li>
+<li><b>Not now</b> does not open the conversation. Codex asks again at the next start of the agent.</li>
+</ul>
+<p>Codex remembers the trust for all its sessions, including those outside sw8shop. In a Git repository, it applies to the whole repository. It also applies to later changes, for example after a <code>git pull</code>. Trust only a project whose authors you trust.</p>
+<p>On a Mac, you can also answer in the agent's terminal. If you copy or move a project, Codex asks again, because it remembers the path. It does not ask for a project that sw8shop creates. If you marked the folder as untrusted in Codex, the agent starts without the settings of the project.</p>
+<h2>Questions of the sandbox</h2>
+<p>If Codex's sandbox refuses a command, such as a commit, Codex asks to run it outside the sandbox. With <b>Approve for me</b>, Codex's reviewer decides. With <b>Ask me</b> and <b>Read only</b>, you decide. Some <a href="/docs/permissions/#free"><code>sw8shop</code> commands</a> run without this question.</p>
+<p>You can answer a question in the chat or in the terminal. The first answer counts.</p>
+<h2>Update Codex</h2>
+<ul>
+<li>sw8shop can update Codex if you installed it with Codex's own installer. On a Mac, it can also update Codex from npm.</li>
+<li>If npm's folder belongs to the system, sw8shop shows a command with <code>sudo</code>. For Homebrew, bun, pnpm and vp, it also shows the command.</li>
+<li>For Codex from npm on Windows, sw8shop shows no update.</li>
+<li>If you turned off Codex's own update check, sw8shop does not look for a new version.</li>
+</ul>
