@@ -222,7 +222,7 @@ page("privacy/", "Privacy · sw8shop", "What sw8shop and its iPhone app keep, wh
 <p>The addresses, the names and the settings stay until you delete the app, also after you forget a computer in it. The app does not store your chats or files. It reads them from your computer. The list and the settings can be in your iPhone's backup.</p>
 <p>The app asks for the <b>microphone</b> for dictation and calls, for the <b>local network</b> to find and reach your computers, and for <b>notifications</b> to tell you when an agent needs you.</p>
 <p>The app gets only the photos and files that you choose. A photo can contain the place where you took it. iOS shows this when you choose the photo, and you can turn it off there. When you save a picture from a chat, the app asks to <b>add to your photos</b>. With that it can only add pictures, not see yours.</p>
-<p>If you test the app with TestFlight, Apple gives the developer crash reports and the feedback that you send. They are used only to repair and improve the app.</p>
+<p>If you share analytics with app developers in the iPhone's settings, or test the app with TestFlight, Apple gives the developer crash reports, and with TestFlight also the feedback that you send. They are used only to repair and improve the app.</p>
 
 <h2>What your computer keeps</h2>
 <ul>
