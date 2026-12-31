@@ -64,7 +64,7 @@ title = "Hang"
 slow = true
 command = ["sh", "-c", "sleep 25"]
 [[actions]]
-id = "dot"
+id = "part"
 title = "A picture of one dot, as a part"
 command = ["sh", "-c", "echo '{\"size\":70,\"next\":70}'; echo iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="]
 "#;
@@ -1445,7 +1445,7 @@ fn terminals(d: &Driver, dir: &Path) {
         View::Host,
         &format!("document.querySelector({:?}).dispatchEvent({RIGHT_CLICK})", Terminals::tab("ann")),
     );
-    d.click(View::Host, "#side-menu button");
+    d.eval(View::Host, "[...document.querySelectorAll('#side-menu button')].find((b) => b.textContent === 'Rename…').click()");
     rename(d, "amy", "Enter");
     d.until(View::Host, &format!("!!{row}"), "true");
     d.until(View::Host, keeps, "false");
@@ -2388,7 +2388,7 @@ fn flow(d: &Driver, started: Instant, bin: &Path, dir: &Path) {
     d.eval(
         View::Panel,
         "Object.assign(new Image(), { onload() { root.title = `dot ${this.naturalWidth}`; }, \
-         onerror() { root.title = 'no dot'; }, src: partUrl('dot', {}, 'image/png') })",
+         onerror() { root.title = 'no dot'; }, src: partUrl('part', {}, 'image/png') })",
     );
     d.until(View::Panel, "document.getElementById('root').title", "dot 1");
     assert_eq!(d.eval(View::Panel, "reveal.title").unwrap(), "Show in Finder");
@@ -2398,7 +2398,7 @@ fn flow(d: &Driver, started: Instant, bin: &Path, dir: &Path) {
     // A covered window draws nothing, so its page does not see the place of the panel change.
     d.eval(View::Host, "area()");
     until_panel(d, true);
-    d.eval(View::Panel, "picture({ url: partUrl('dot', {}, 'image/png'), name: 'dot.png' })");
+    d.eval(View::Panel, "picture({ url: partUrl('part', {}, 'image/png'), name: 'dot.png' })");
     d.until(View::Host, "document.querySelector('#picture img').naturalWidth", "1");
     until_panel(d, false);
     assert!(panel_stands(d).1, "Escape closes it");

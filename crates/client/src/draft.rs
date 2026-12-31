@@ -128,6 +128,8 @@ pub struct Talk {
     pub posting: bool,
     /// Its agent starts when the daemon has the draft.
     start: bool,
+    /// The user pressed 'Dictate' or 'Call', so the agent starts without a first message.
+    voice: bool,
     pub creating: bool,
     pub problem: Option<String>,
     /// The edit on its way.
@@ -164,7 +166,7 @@ impl Open {
     /// Saves after the user paused. Nothing is saved before there is something, and a draft that the
     /// user emptied again before its conversation began is gone.
     pub fn edit(&mut self, now: bool) {
-        if self.unsent.text.trim().is_empty() && !self.talking() {
+        if self.unsent.text.trim().is_empty() && !self.talking() && !self.voice {
             if self.saved {
                 self.job(Job::Delete { say: false });
                 // The next text is another draft. The answer to this delete finds no open one.
@@ -189,6 +191,13 @@ impl Open {
         }
         (self.posting, self.start, self.problem) = (true, true, None);
         self.edit(true);
+    }
+
+    pub fn start_voice(&mut self) {
+        if self.loaded() && !self.talking() {
+            (self.voice, self.start, self.problem) = (true, true, None);
+            self.edit(true);
+        }
     }
 
     pub fn create(&mut self, revision: Uuid) {
@@ -275,7 +284,7 @@ impl Talk {
             return None;
         }
         self.start = false;
-        let wanted = self.posting || agent.native_session.is_some();
+        let wanted = self.posting || self.voice || agent.native_session.is_some();
         (wanted && agent.state == AgentState::Stopped).then_some(agent)
     }
 

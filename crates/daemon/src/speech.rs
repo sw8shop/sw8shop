@@ -15,7 +15,7 @@ use sw8_contract::{
 };
 use sw8_protocol::{
     AgentId, ProjectId,
-    client::{Error, ErrorCode},
+    client::{Error, ErrorCode, Publisher},
 };
 use tokio::{
     io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader},
@@ -172,8 +172,16 @@ impl Speech {
 }
 
 impl Daemon {
-    /// The first addon of the project with `[dictation]`.
+    /// The first addon of the project with `[dictation]`. A draft has only its provider, so it takes an
+    /// installed one, an official one first.
     pub fn speech_release(&self, project: ProjectId) -> Option<Arc<Release>> {
+        if self.drafts.lock().unwrap().contains_key(&project) {
+            let mut all = self.offered();
+            all.retain(|release| release.manifest.dictation.is_some());
+            let catalog = self.catalog.lock().unwrap();
+            all.sort_by_key(|release| catalog.publisher(release) != Publisher::Official);
+            return all.into_iter().next();
+        }
         let addons = self.settings(project).ok()?.addons;
         let mut releases = addons.iter().filter_map(|addon| self.release_of(project, addon).ok());
         releases.find(|release| release.manifest.dictation.is_some())

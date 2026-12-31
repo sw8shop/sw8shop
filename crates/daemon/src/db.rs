@@ -223,6 +223,7 @@ impl Db {
                     id: r.get(0)?,
                     name: r.get(2)?,
                     archived: false,
+                    favorite: false,
                     provider: r.get(3)?,
                     model: None,
                     effort: None,

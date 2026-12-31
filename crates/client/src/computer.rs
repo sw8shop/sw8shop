@@ -129,6 +129,8 @@ pub struct AgentTab {
     pub limit: Option<AtLimit>,
     pub sends_now: bool,
     pub clones: bool,
+    /// Shown also under its closed project.
+    pub favorite: bool,
     pub auto_compacts: bool,
     /// "compact" or "clear", while one waits or runs.
     pub pending: Option<String>,
@@ -270,6 +272,7 @@ pub fn tab(a: Agent) -> Tab {
             limit: a.limit,
             sends_now: a.sends_now,
             clones: a.clones,
+            favorite: a.favorite,
             auto_compacts: a.auto_compacts,
             pending: a.pending,
             pending_runs: a.pending_runs,

@@ -95,13 +95,20 @@ It is written in Rust, with the system's web view for the page and Swift around 
 
 ## Build from source
 
+The source is public under [MITNC-1.0](LICENSE). The docs say more about how to
+[build sw8shop](https://sw8shop.com/docs/build/) and [an addon](https://sw8shop.com/docs/addons/build/).
+
 You need [Rust through rustup](https://rustup.rs) and one of these:
 
 - **A Mac with Apple silicon** and Apple's command line tools: `xcode-select --install`.
 - **Windows on x64,** Git for Windows, and the Build Tools for Visual Studio with the workload "Desktop development with
   C++".
 
-Each official addon is a submodule at `addons/<id>`, so clone with `--recurse-submodules`. The setup downloads Zig, CMake and the parts that Dictation needs into `.tools/`, which can take
+Each official addon is a submodule at `addons/<id>`, with its own repository:
+[claude](https://github.com/sw8shop/addon-claude), [codex](https://github.com/sw8shop/addon-codex),
+[antigravity](https://github.com/sw8shop/addon-antigravity), [files](https://github.com/sw8shop/addon-files),
+[notes](https://github.com/sw8shop/addon-notes), [machines](https://github.com/sw8shop/addon-machines) and
+[dictation](https://github.com/sw8shop/addon-dictation). So clone with `--recurse-submodules`. The setup downloads Zig, CMake and the parts that Dictation needs into `.tools/`, which can take
 a while. With everything built, the folder takes about 7 GB. On a Mac:
 
 ```sh
@@ -175,7 +182,8 @@ powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\.local\bin\sw8shop-un
 ## Write an addon
 
 An addon is a folder with a manifest, `sw8shop-addon.toml`. It can have a program with actions and a panel in
-JavaScript. Start from [addon-example](https://github.com/sw8shop/addon-example), a complete small one.
+JavaScript. [Write an addon](https://sw8shop.com/docs/addons/write/) starts from
+[addon-example](https://github.com/sw8shop/addon-example), a complete small one.
 
 ## Security and privacy
 

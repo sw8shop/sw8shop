@@ -2255,7 +2255,7 @@ checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
 
 [[package]]
 name = "sw8-app"
-version = "0.1.31"
+version = "0.1.32"
 dependencies = [
  "anyhow",
  "block2",
@@ -2274,7 +2274,7 @@ dependencies = [
 
 [[package]]
 name = "sw8-client"
-version = "0.1.31"
+version = "0.1.32"
 dependencies = [
  "anyhow",
  "base64",
@@ -2290,7 +2290,7 @@ dependencies = [
 
 [[package]]
 name = "sw8-contract"
-version = "0.1.31"
+version = "0.1.32"
 dependencies = [
  "serde",
  "serde_json",
@@ -2299,7 +2299,7 @@ dependencies = [
 
 [[package]]
 name = "sw8-peer"
-version = "0.1.31"
+version = "0.1.32"
 dependencies = [
  "serde",
  "sw8-platform",
@@ -2309,7 +2309,7 @@ dependencies = [
 
 [[package]]
 name = "sw8-platform"
-version = "0.1.31"
+version = "0.1.32"
 dependencies = [
  "nix",
  "uds_windows",
@@ -2318,7 +2318,7 @@ dependencies = [
 
 [[package]]
 name = "sw8-protocol"
-version = "0.1.31"
+version = "0.1.32"
 dependencies = [
  "serde",
  "serde_json",

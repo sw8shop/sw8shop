@@ -204,6 +204,16 @@
      else its computer when that is folded. */
   #side .group > .head > .name[aria-current=true] { color: var(--text); font-weight: 720; }
   #side :is(.computer, .group:not(:has([data-tab][aria-current=true]))) > .head:has(> [aria-current=true]) { border-radius: var(--r-control); background: var(--tab); }
+  #side .starred { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  #side .starred .cut { min-width: 0; }
+  #side .star { flex: none; width: 11px; height: 11px; color: var(--muted); }
+  #side [data-tab] { -webkit-touch-callout: none; }
+  #side [data-tab].lifted { position: relative; z-index: 2; background: var(--field); outline: 1px solid var(--edge); }
+  /* A line of its own, above the lifted row that covers this place. */
+  #side [data-tab]:is(.drop-before, .drop-after) { position: relative; }
+  #side [data-tab].drop-before::before, #side [data-tab].drop-after::after { content: ""; position: absolute; z-index: 3; left: 0; right: 0; height: 2px; background: var(--here); }
+  #side [data-tab].drop-before::before { top: -1px; }
+  #side [data-tab].drop-after::after { bottom: -1px; }
   #side .second { grid-column: 2 / -1; color: var(--state-blocked); font-size: var(--size-small); }
   #side .second.calm { color: var(--muted); }
   #side .state.done::before { content: ""; width: 8px; height: 8px; background: var(--state-done); }
@@ -516,7 +526,7 @@
   .foreign code { display: block; color: var(--muted); font: var(--size-small) var(--mono); overflow-wrap: anywhere; }
   .foreign .acts { display: flex; gap: 8px; margin-top: 8px; }
   .foreign .problem { color: var(--state-error); }
-  #page { display: grid; grid-template-rows: auto auto minmax(0, 1fr); min-width: 0; min-height: 0; }
+  #page { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; min-width: 0; min-height: 0; }
   #reopen { justify-self: start; margin: 8px 14px; }
   #area { grid-row: 3; }
   #visit { grid-row: 2; min-width: 0; padding: 4px 8px 4px 14px; border-bottom: 1px solid var(--line); font-size: var(--size-small); }
@@ -528,6 +538,18 @@
   #visit-rest { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
   #visit p { margin: 4px 0 0; overflow-wrap: anywhere; user-select: text; }
   @media (pointer: coarse) { #visit button { min-height: 44px; } }
+  #saving { grid-row: 4; min-width: 0; padding: 4px 8px 4px 14px; border-top: 1px solid var(--line); font-size: var(--size-small); }
+  #saving > div { display: flex; align-items: center; gap: 8px; }
+  #saving span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  #saving button { flex: none; min-height: 28px; }
+  #saving i { display: block; height: 3px; margin-top: 4px; background: var(--here); border-radius: 2px; }
+  #saving .failed span { color: var(--state-blocked); }
+  #save { width: 280px; max-width: calc(100vw - 16px); }
+  #save h3 { margin: 0; font-size: var(--size-body); font-weight: 650; overflow-wrap: anywhere; }
+  #save p { margin: 4px 0 12px; color: var(--muted); }
+  #save .ends button { min-height: 30px; }
+  @media (max-width: 600px) { #save { width: auto; max-width: none; margin: auto 8px 8px; } }
+  @media (pointer: coarse) { #saving button, #save .ends button { min-height: 44px; min-width: 44px; } }
   #empty { padding: 14px; }
   /* After a moment: mostly the answer takes a few milliseconds. */
   .waiting, .loading { animation: appear 0s .5s both; }
@@ -670,7 +692,10 @@
   .card:has(textarea:focus) { outline: 2px solid var(--here); outline-offset: -1px; }
   .write { display: flex; align-items: flex-end; gap: 8px; padding-right: 6px; }
   #draft-text { flex: 1; min-width: 0; max-height: min(30vh, 10lh); padding: 11px 6px 8px 14px; border: 0; outline: none; resize: none; background: none; color: var(--here); font-size: var(--size-write); line-height: 1.45; overflow-wrap: anywhere; user-select: text; }
-  #draft-send { margin-bottom: 6px; }
+  #draft-send, #draft-call, #draft-mic { margin-bottom: 6px; }
+  #draft-call, #draft-mic { display: grid; flex: none; place-items: center; width: var(--control); padding: 0; }
+  #draft-call .icon, #draft-mic .icon { width: 18px; height: 18px; }
+  @media (pointer: coarse) { #draft-call, #draft-mic { width: 44px; min-height: 44px; } }
   #choices { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; padding: 2px 6px 6px; }
   :is(#choices, #chat-head) :is(select, #draft-pick) { field-sizing: content; min-width: 0; max-width: 180px; min-height: 26px; padding: 0 7px; border: 0; border-radius: var(--r-small); background: none; color: var(--muted); font-size: var(--size-small); text-overflow: ellipsis; }
   :is(#choices, #chat-head) :is(select, #draft-pick):hover { background: var(--hover); color: var(--text); }
@@ -977,6 +1002,7 @@
       <div id="away" hidden></div>
       <div id="visit" role="status" hidden><div><button id="visit-address" aria-expanded="false">Open <b><bdi dir="ltr"></bdi></b><span id="visit-rest"></span></button><button id="visit-open" class="plain">Open</button><button id="visit-close" class="plain" aria-label="Do not open">×</button></div><p hidden></p></div>
       <div id="area"><p id="empty" class="note">Opening…</p></div>
+      <div id="saving" role="status" hidden></div>
     </div>
     <div id="settings" hidden>
       <dl><dt>Folder</dt><dd id="root"></dd><dt>Computer</dt><dd id="owner"></dd><dt>Project</dt><dd id="state"></dd></dl>
@@ -1008,7 +1034,7 @@
             <div id="no-provider" class="trouble" role="status" hidden><p></p><ul></ul><button type="button" id="check" class="plain">Check again</button></div>
             <div id="draft-problem" class="trouble" role="alert" hidden><p></p></div>
             <div class="card">
-              <div class="write"><textarea id="draft-text" rows="1" aria-label="Message to the agent" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" writingsuggestions="false"></textarea><button id="draft-send" class="plain strong">Send</button></div>
+              <div class="write"><textarea id="draft-text" rows="1" aria-label="Message to the agent" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" writingsuggestions="false"></textarea><button type="button" id="draft-call" class="plain" aria-label="Call" title="Call"></button><button type="button" id="draft-mic" class="plain" aria-label="Dictate" title="Dictate"></button><button id="draft-send" class="plain strong">Send</button></div>
               <div id="choices">
                 <button type="button" id="draft-pick" title="Add files or folders">+ Files or folders</button>
                 <select id="ask-computer" aria-label="Computer"></select><select id="draft-provider" aria-label="Agent CLI"></select><select id="draft-model" aria-label="Model"></select><select id="draft-effort" aria-label="Effort"></select>
@@ -1081,6 +1107,11 @@
   <p id="sheet-problem" class="answer" role="alert"></p>
   </div>
   <div id="sheet-end"></div>
+</dialog>
+<dialog id="save" aria-labelledby="save-title">
+  <h3 id="save-title"></h3>
+  <p></p>
+  <div class="ends"><button id="save-cancel" class="plain" autofocus>Cancel</button><button id="save-start" class="plain strong">Download</button></div>
 </dialog>
 <dialog id="projects-at" aria-labelledby="projects-at-title">
   <h3 id="projects-at-title">Folder of new projects</h3>
@@ -2192,21 +2223,23 @@
         button("Delete", "plain strong", () => { send({ do: "project_delete", ...target, trash: deletingProject.trash }); deletingProject = null; drawSide(); }), " ",
         button("Keep", "plain", () => { deletingProject = null; drawSide(); })));
     }
-    if (!unfolded.has(key)) return box;
+    const open = unfolded.has(key);
+    // The agents of the project in their order, for a drag.
+    const order = tabs.filter((t) => t.agent && !t.archived).map((t) => t.id);
     const rowOf = (tab) => {
       const state = stateOf(tab, here ? work.away : computer.link !== "up");
       const naming = renaming?.key === tab.id && !renaming.inChat;
       const dot = make("span", { className: `state ${state}`, ariaHidden: "true", title: state === "limit" || state === "cut" ? atLimit(tab).line : "" });
       // Without its own second line: the line under the field answers the rename.
       const node = naming ? make("div", {}, dot, nameField())
-        : make("button", { type: "button", title: `${tab.name}, ${state === "limit" || state === "cut" ? atLimit(tab).line : words[state]}` }, dot, make("span", { className: "cut", textContent: tab.name }), ...(tab.call ? [icon(icons.handset, "icon handset")] : []),
+        : make("button", { type: "button", title: `${tab.name}, ${state === "limit" || state === "cut" ? atLimit(tab).line : words[state]}` }, dot, tab.favorite && !tab.archived ? make("span", { className: "starred" }, make("span", { className: "cut", textContent: tab.name }), favoriteStar()) : make("span", { className: "cut", textContent: tab.name }), ...(tab.call ? [icon(icons.handset, "icon handset")] : []),
           ...(tab.archived ? [make("small", { textContent: titled(tab.provider) })] : secondLine(tab)));
       node.dataset.tab = tab.id;
       node.classList.toggle("archived", !!tab.archived && !naming);
       if (renamed?.key === tab.id && tab.name !== renamed.was) arrived = node;
       node.setAttribute("aria-current", here && work.section === "agents" && !same(adding, target) && tab.id === work.tab);
       if (naming) return [node, ...renameNote(renaming.project ? takenNote(p, tab.name) : tab.agent === "running" ? "Its CLI learns the new name at its next start." : null, true)];
-      if (tab.agent) drawnAgents.set(tab.id, { computer, project: p, tab, node });
+      if (tab.agent) drawnAgents.set(tab.id, { computer, project: p, tab, node, order });
       node.onclick = (event) => {
         if (tapping || event.shiftKey || (onWindows ? event.ctrlKey : event.metaKey)) return selectAgent(tab.id, event.shiftKey);
         endSelection();
@@ -2221,7 +2254,8 @@
         if (chosen.size > 1 && chosen.has(tab.id)) return chosenMenu(event);
         endSelection();
         menu(event, computer.link === "up", [tab.id],
-          ...tab.archived ? [] : [button("Rename…", "plain", () => startRename(tab.id, target, tab.name, tab.id)),
+          ...tab.archived ? [] : [button(favoriteWords(tab), "plain", () => send({ do: "agent_favorite", ...target, agent: tab.id, favorite: !tab.favorite })),
+            button("Rename…", "plain", () => startRename(tab.id, target, tab.name, tab.id)),
             button("Start folder…", "plain", () => openFolder(target, p, tab))],
           ...actions([drawnAgents.get(tab.id)]),
           ...tab.clones && !tab.archived ? [button("Clone agent…", "plain", () => startRename(`${tab.id}/clone`, target, `${tab.name}-2`, tab.id, { clone: true }))] : [],
@@ -2245,6 +2279,8 @@
         button("Keep", "plain", () => { removing = null; drawSide(); }))];
     };
     const live = tabs.filter((t) => !t.archived);
+    // A closed project shows its favorites.
+    if (!open) return box.append(...live.filter((t) => t.favorite).flatMap(rowOf)), box;
     box.append(...live.flatMap(rowOf));
     if (put.length && !showsPut && !live.some((t) => t.agent))
       box.append(button(`${put.length} archived agent${put.length === 1 ? "" : "s"}`, "show-archived", () => toggle(putKey, true)));
@@ -2601,6 +2637,11 @@
     $("new").hidden = !next;
     if (!next) return show();
     const { draft } = next, field = $("draft-text"), id = draft?.draft ?? null;
+    // Another draft drops what was pressed in this one.
+    if (voiceAsked && id !== voiceAsked.draft) {
+      if (voiceAsked.draft === null) voiceAsked.draft = id;
+      else voiceAsked = null;
+    }
     if (id !== shown || draft?.restored !== restored) {
       // The first key creates the draft: what the user typed meanwhile stays.
       if (shown !== null || id === null || !field.value) field.value = draft?.text ?? "";
@@ -3025,6 +3066,7 @@
     const stop = locked || busy();
     const chosen = provider();
     $("draft-send").disabled = stop || !draft || !chosen || !!chosen.problem || !$("draft-text").value.trim() || draft.posting;
+    for (const id of ["draft-call", "draft-mic"]) $(id).disabled = stop || !chosen || !!chosen.problem;
     $("ask-computer").disabled = locked || talking();
     $("check").disabled = locked;
     for (const id of ["draft-pick", "draft-provider"]) $(id).disabled = stop;
@@ -3061,6 +3103,30 @@
     if ($("draft-send").disabled) return;
     once({ do: "draft_send" });
   };
+  // Before the first message. The draft's agent starts, and its chat does what was pressed.
+  let voiceAsked = null; // { what, draft }, without `draft` until the client made it.
+  function voice(what) {
+    const asked = (voiceAsked = { what, draft: creation.draft?.draft ?? null });
+    setTimeout(() => voiceAsked === asked && (voiceAsked = null), 60000);
+    once({ do: "draft_voice" });
+  }
+  $("draft-mic").onclick = () => voice("dictate");
+  $("draft-call").onclick = () => voice("call");
+  function voiceNow() {
+    if (!voiceAsked || !talking() || creation.draft.draft !== voiceAsked.draft) return;
+    // Only in the chat of that draft's own agent.
+    if (!work?.chat || work.chat !== creation.draft.agent_id || chat?.agent !== work.chat || $("log").hidden) return;
+    const tab = work.tabs.find((t) => t.id === work.chat);
+    if (tab?.agent !== "running" || !chat.box) return;
+    const { what } = voiceAsked, computer = work.computer ?? null;
+    voiceAsked = null;
+    if (what === "dictate" && chat.box.dictation) return void setTimeout(dictate);
+    if (what === "call" && tab.calls) return void send({ do: "call", computer, agent: tab.id });
+    micSays = { agent: work.chat, text: "Calls and dictation need the Dictation addon.", act: { label: "Install…", run: () => {
+      send({ do: "computer", computer });
+      send({ do: "global", view: "addons" });
+    } } };
+  }
   $("draft-pick").onclick = () => {
     if (local()) return send({ do: "draft_pick" });
     $("pick-typed").reset();
@@ -3597,6 +3663,10 @@
       deleting = creation.draft.draft;
       create(creation);
     } }));
+    if (tab.agent && !tab.archived && work.can_manage) controls.unshift(make("button", { textContent: favoriteWords(tab), onclick: () => {
+      $("more-menu").hidePopover();
+      send({ do: "agent_favorite", computer: work.computer ?? null, project: work.project, agent: tab.id, favorite: !tab.favorite });
+    } }));
     $("more").hidden = !controls.length;
     if ($("more").hidden) $("more-menu").hidePopover();
     $("more-acts").replaceChildren(...controls);
@@ -3733,6 +3803,7 @@
     unmute: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M4 4l16 16"/>',
     headphones: '<path d="M4 17v-4a8 8 0 0 1 16 0v4M4 14.5h3.5v6H6a2 2 0 0 1-2-2zM20 14.5h-3.5v6H18a2 2 0 0 0 2-2z"/>',
     gear: '<path d="M10.5 5.6L10.5 2.8L13.5 2.8L13.5 5.6L15.5 6.4L17.5 4.5L19.5 6.5L17.6 8.5L18.4 10.5L21.2 10.5L21.2 13.5L18.4 13.5L17.6 15.5L19.5 17.5L17.5 19.5L15.5 17.6L13.5 18.4L13.5 21.2L10.5 21.2L10.5 18.4L8.5 17.6L6.5 19.5L4.5 17.5L6.4 15.5L5.6 13.5L2.8 13.5L2.8 10.5L5.6 10.5L6.4 8.5L4.5 6.5L6.5 4.5L8.5 6.4z"/><circle cx="12" cy="12" r="2.8"/>',
+    star: '<path d="M12 3.5l2.6 5.5 6 .7-4.5 4.1 1.2 5.9L12 16.8l-5.3 2.9 1.2-5.9-4.5-4.1 6-.7z" fill="currentColor"/>',
     speaker: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>',
   };
   const tellCall = (id, what) => send({ do: "call_told", id, told: what });
@@ -4225,6 +4296,7 @@
   // The rows above the text. A row is drawn again only when it changes, so the focus stays on its button.
   let dropping = false; // The user pressed Cancel at a long recording, which goes on until the answer.
   function drawRecording() {
+    voiceNow();
     const shows = !!work?.chat && chat?.agent === work.chat && !$("log").hidden;
     const box = shows ? chat.box : null;
     const live = shows && rec?.agent === work.chat ? rec : null;
@@ -4823,6 +4895,8 @@
     if (finder.more && !finder.seq && list.scrollHeight - list.scrollTop - list.clientHeight < 100) runFind(finder.hits.length);
   };
   $("find-open").append(icon(icons.search));
+  $("draft-call").append(icon(icons.handset));
+  $("draft-mic").append(icon(icons.mute));
   $("find-open").onclick = () => openFind();
   document.addEventListener("keydown", (event) => {
     if (finder.open && event.key === "Escape") return closeFind();
@@ -6008,6 +6082,44 @@
   $("visit-open").onclick = () => { send({ do: "browse", url: visit }); panelLink(null); };
   $("visit-close").onclick = () => panelLink(null);
 
+  // A download that the page of an addon asked for. The question and the line are this page's own, so that the
+  // other computer draws neither of them.
+  let saving = null, savingArms;
+  function drawSaving(next) {
+    const before = saving;
+    saving = next;
+    const asked = next?.step === "asked";
+    if (asked && before?.id !== next.id) {
+      const from = next.computer ?? "the other computer";
+      $("save-title").textContent = next.folder ? `Download the folder ${next.name}?` : `Download ${next.name}?`;
+      $("save").querySelector("p").textContent = next.folder
+        ? `${countOf(next.files, "file")}, ${sizeOf(next.size)} from ${from}` : `${sizeOf(next.size)} from ${from}`;
+      // A press that was meant for something else saves nothing.
+      $("save-start").disabled = true;
+      clearTimeout(savingArms);
+      savingArms = setTimeout(() => ($("save-start").disabled = false), 700);
+      $("save").showModal();
+    } else if (!asked && $("save").open) $("save").close();
+    $("saving").hidden = !next || asked;
+    if ($("saving").hidden) return $("saving").replaceChildren();
+    const { step, name, percent, problem, shows } = next;
+    const stop = make("button", { className: "plain", textContent: "×", onclick: () => send({ do: "download_stop" }) });
+    stop.setAttribute("aria-label", step === "runs" ? "Stop the download" : "Close");
+    const action = step === "saved" && shows ? button(shows, "plain", () => send({ do: "download_show" }))
+      : step === "failed" ? button("Try again", "plain", () => send({ do: "download_start", id: next.id })) : null;
+    const text = step === "runs" ? `Downloading ${name}, ${percent}%` : step === "saved" ? "Saved to Downloads" : problem;
+    const row = make("div", { className: step }, make("span", { textContent: text }), ...(action ? [action] : []), stop);
+    const bar = make("i", {});
+    bar.style.width = `${percent}%`;
+    $("saving").replaceChildren(row, ...(step === "runs" ? [bar] : []));
+  }
+  $("save-start").onclick = () => send({ do: "download_start", id: saving.id });
+  $("save-cancel").onclick = () => send({ do: "download_stop" });
+  $("save").oncancel = (event) => {
+    event.preventDefault();
+    send({ do: "download_stop" });
+  };
+
   // The page of an addon is a view of its own over this place.
   function area() {
     const { x, y, width, height } = $("area").getBoundingClientRect();
@@ -6067,17 +6179,109 @@
     drawForm();
   };
   $("refresh").onclick = () => send({ do: "refresh" });
-  // A phone has no right click: a long press on a row opens its menu when the finger lifts, because
-  // the lift would close a menu that is already open, and the press is no click.
+  const favoriteWords = (tab) => tab.favorite ? "Remove from favorites" : "Add to favorites";
+  function favoriteStar() {
+    const star = icon(icons.star, "icon star");
+    star.setAttribute("aria-label", "Favorite");
+    star.removeAttribute("aria-hidden");
+    return star;
+  }
+  // The user drags an agent's row within its project.
+  let rowDrag = null, rowDropped = false;
+  function liftable(target) {
+    const row = target.closest?.("#side button[data-tab]"), entry = row && drawnAgents.get(row.dataset.tab);
+    return entry && entry.node === row && !entry.tab.archived && !tapping && entry.computer.link === "up" ? entry : null;
+  }
+  function liftRow(entry, y) {
+    rowDrag = { entry, box: entry.node.closest(".group"), y, from: $("side").scrollTop, at: null, moved: false };
+    entry.node.classList.add("lifted");
+    pressed = true;
+  }
+  function dragRow(x, y) {
+    const { entry, box } = rowDrag, side = $("side"), edge = side.getBoundingClientRect();
+    rowDrag.moved ||= Math.abs(y - rowDrag.y) > 4;
+    if (y < edge.top + 30) side.scrollBy(0, -8);
+    else if (y > edge.bottom - 30) side.scrollBy(0, 8);
+    entry.node.style.transform = `translateY(${y - rowDrag.y + side.scrollTop - rowDrag.from}px)`;
+    const rows = [...box.querySelectorAll("button[data-tab]:not(.archived, .lifted)")], inside = box.getBoundingClientRect();
+    rowDrag.at?.row.classList.remove("drop-before", "drop-after");
+    rowDrag.at = null;
+    if (x < inside.left || x > inside.right || y < inside.top || y > inside.bottom || !rows.length) return;
+    const row = rows.find((r) => { const b = r.getBoundingClientRect(); return y < b.top + b.height / 2; });
+    rowDrag.at = { row: row ?? rows.at(-1), after: !row };
+    rowDrag.at.row.classList.add(row ? "drop-before" : "drop-after");
+  }
+  function dropRow(commit) {
+    if (!rowDrag) return;
+    const { entry, at, moved } = rowDrag;
+    rowDrag = null;
+    entry.node.classList.remove("lifted");
+    entry.node.style.transform = "";
+    at?.row.classList.remove("drop-before", "drop-after");
+    released();
+    if (!commit || !moved || !at) return;
+    const rest = entry.order.filter((id) => id !== entry.tab.id);
+    const before = rest[rest.indexOf(at.row.dataset.tab) + (at.after ? 1 : 0)] ?? null;
+    if ((entry.order[entry.order.indexOf(entry.tab.id) + 1] ?? null) === before) return;
+    send({ do: "agent_move", computer: entry.computer.id, project: entry.project.id, agent: entry.tab.id, before });
+  }
+  let rowHeld = null; // A mouse button that is down on a row, before it moved.
+  $("side").addEventListener("pointerdown", (event) => {
+    const entry = event.pointerType === "mouse" && event.button === 0 && liftable(event.target);
+    rowHeld = entry ? { entry, x: event.clientX, y: event.clientY } : null;
+  });
+  addEventListener("pointermove", (event) => {
+    if (event.pointerType !== "mouse") return;
+    if (rowHeld && Math.hypot(event.clientX - rowHeld.x, event.clientY - rowHeld.y) > 4) {
+      liftRow(rowHeld.entry, rowHeld.y);
+      rowHeld = null;
+    }
+    if (rowDrag) dragRow(event.clientX, event.clientY);
+  });
+  addEventListener("pointerup", (event) => {
+    if (event.pointerType !== "mouse") return;
+    rowHeld = null;
+    if (!rowDrag) return;
+    // The click that follows selects nothing.
+    rowDropped = true;
+    setTimeout(() => (rowDropped = false));
+    dropRow(true);
+  });
+  addEventListener("keydown", (event) => { if (rowDrag && event.key === "Escape") dropRow(false); }, true);
+  $("side").addEventListener("click", (event) => {
+    if (!rowDropped) return;
+    event.preventDefault();
+    event.stopPropagation();
+  }, true);
+  // A phone has no right click: a long press on a row lifts it. Moved, it is dragged. Let go where it was,
+  // it opens its menu when the finger lifts, because the lift would close a menu that is already open, and
+  // the press is no click.
   let pressing = null, longPress = null;
   $("side").addEventListener("touchstart", (event) => {
     const [{ clientX, clientY }] = event.touches;
     longPress = null;
-    pressing = setTimeout(() => { longPress = { target: event.target, clientX, clientY }; }, 500);
+    pressing = setTimeout(() => {
+      longPress = { target: event.target, clientX, clientY };
+      const entry = liftable(event.target);
+      if (entry) liftRow(entry, clientY);
+    }, 500);
   }, { passive: true });
-  for (const end of ["touchmove", "touchcancel"]) $("side").addEventListener(end, () => { clearTimeout(pressing); longPress = null; }, { passive: true });
+  $("side").addEventListener("touchmove", (event) => {
+    const [{ clientX, clientY }] = event.touches;
+    if (!rowDrag) {
+      clearTimeout(pressing);
+      longPress = null;
+      return;
+    }
+    event.preventDefault(); // The list does not scroll under the lifted row.
+    dragRow(clientX, clientY);
+  }, { passive: false });
+  $("side").addEventListener("touchcancel", () => { clearTimeout(pressing); longPress = null; dropRow(false); }, { passive: true });
   $("side").addEventListener("touchend", () => {
     clearTimeout(pressing);
+    const moved = rowDrag?.moved;
+    dropRow(true);
+    if (moved) return;
     const { target, clientX, clientY } = longPress ?? {};
     target?.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX, clientY }));
   }, { passive: true });

@@ -48,6 +48,9 @@
     <li><a class="sub" href="/docs/addons/notes/">Notes</a></li>
     <li><a class="sub" href="/docs/addons/machines/">Machine store</a></li>
     <li><a class="sub" href="/docs/addons/dictation/">Dictation</a></li>
+    <li><a class="sub" href="/docs/addons/build/">Build an addon</a></li>
+    <li><a class="sub" href="/docs/addons/write/">Write an addon</a></li>
+    <li><a href="/docs/build/">Build from source</a></li>
     <li><a href="/docs/commands/" aria-current="page">Commands</a></li>
     <li><a href="/docs/update/">Update and remove</a></li>
     <li><a href="/docs/help/">When something does not work</a></li>
@@ -78,12 +81,14 @@
 <div class="table"><table>
 <thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead>
 <tbody><tr><td><code>sw8shop agent add amy --provider claude</code></td><td>Adds an agent. Also <code>--model</code>, <code>--effort</code>, <code>--folder</code> and <code>--continue ID</code>.</td></tr>
-<tr><td><code>sw8shop agent ls</code></td><td>Lists the agents with their state, model, context and time of the last call to the model. <code>--archived</code> also lists archived agents.</td></tr>
+<tr><td><code>sw8shop agent ls</code></td><td>Lists the agents with their state, model, context and time of the last call to the model, in the order of the project. A marked favorite adds a FAVORITE column. <code>--archived</code> also lists archived agents.</td></tr>
 <tr><td><code>sw8shop agent start amy</code></td><td>Starts a stopped agent. <code>--new</code> starts a new conversation.</td></tr>
 <tr><td><code>sw8shop agent stop amy</code></td><td>Stops it until you start it again.</td></tr>
 <tr><td><code>sw8shop agent restart amy</code></td><td>Starts its program again in the same conversation.</td></tr>
 <tr><td><code>sw8shop agent archive amy</code></td><td>Puts it away. <code>agent unarchive amy</code> brings it back.</td></tr>
 <tr><td><code>sw8shop agent rename amy bea</code></td><td>Changes the name.</td></tr>
+<tr><td><code>sw8shop agent favorite amy</code></td><td>Marks it as a favorite. <code>--off</code> takes the mark away.</td></tr>
+<tr><td><code>sw8shop agent move amy --before bea</code></td><td>Puts it before another agent in the list. <code>--last</code> puts it at the end.</td></tr>
 <tr><td><code>sw8shop agent set amy --model MODEL</code></td><td>Changes <code>--model</code>, <code>--effort</code>, <code>--permission</code>, <code>--folder</code> or <code>--auto-compact</code>. Several names, such as <code>amy bea</code>, get the same change. <code>agent chat amy --json</code> lists the values.</td></tr>
 <tr><td><code>sw8shop agent compact amy "keep the plan"</code></td><td>Compacts the <a href="/docs/chat/#context">context</a>. The text is optional, and Codex takes none.</td></tr>
 <tr><td><code>sw8shop agent clear amy</code></td><td>Starts a new, empty conversation. <code>--back ID</code> returns to the old one.</td></tr>

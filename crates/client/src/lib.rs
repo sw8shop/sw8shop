@@ -9,6 +9,7 @@ pub mod call;
 mod computer;
 mod daemon;
 mod devices;
+mod download;
 mod draft;
 mod files;
 mod notices;
@@ -315,6 +316,16 @@ pub enum Event {
         part: Part,
         done: PartDone,
     },
+    /// How much of a download is on this computer.
+    Saving {
+        id: Uuid,
+        percent: u8,
+    },
+    Saved {
+        id: Uuid,
+        /// The new file or folder.
+        result: Result<PathBuf, String>,
+    },
     AgentAnswered {
         computer: ComputerId,
         agent: Uuid,
@@ -560,6 +571,14 @@ pub enum Command {
         answer: SetupAnswer,
     },
     SheetClose,
+    /// 'Download' in the question about a panel's download, and 'Try again'.
+    DownloadStart {
+        id: Uuid,
+    },
+    /// 'Cancel', 'Stop the download' and the x of its line.
+    DownloadStop,
+    /// The saved file or folder in the file manager.
+    DownloadShow,
     /// What fits into the terminal view.
     Size {
         size: Size,
@@ -821,6 +840,19 @@ pub enum Command {
         agent: Uuid,
         name: String,
     },
+    AgentFavorite {
+        computer: ComputerId,
+        project: ProjectId,
+        agent: Uuid,
+        favorite: bool,
+    },
+    /// Before `before`, an agent of its project, or at the end.
+    AgentMove {
+        computer: ComputerId,
+        project: ProjectId,
+        agent: Uuid,
+        before: Option<Uuid>,
+    },
     /// A copy with its conversation. The page gets the answer in `cloned`, and the copy opens.
     AgentClone {
         computer: ComputerId,
@@ -920,6 +952,8 @@ pub enum Command {
     },
     /// The first message of a draft.
     DraftSend,
+    /// 'Dictate' or 'Call' before the first message.
+    DraftVoice,
     /// `revision`: of the proposal that the user sees.
     DraftApprove {
         revision: Uuid,
@@ -1123,6 +1157,10 @@ enum PanelAsk {
     Browse {
         browse: String,
     },
+    /// Files of its project on a connected computer, to save on this one. The host page asks the user.
+    Download {
+        download: download::Wanted,
+    },
     /// A file of its project on the page of another addon.
     OpenIn {
         call: u64,
@@ -1178,6 +1216,27 @@ struct Panel {
 fn browsable(url: &str) -> bool {
     ["https://", "http://", "mailto:"].iter().any(|scheme| url.starts_with(scheme))
         && url.chars().all(|c| c.is_ascii_graphic())
+}
+
+/// A download that a panel asked for. One at a time.
+struct Saving {
+    id: Uuid,
+    /// The panel that asked, and what runs its action `part`.
+    panel: PanelId,
+    computer: ComputerId,
+    project: Option<ProjectId>,
+    addon: String,
+    release: String,
+    wanted: download::Wanted,
+    step: Step,
+    stop: Arc<AtomicBool>,
+}
+
+enum Step {
+    Asked,
+    Runs(u8),
+    Saved(PathBuf),
+    Failed(String),
 }
 
 /// A project, or the page of a computer.
@@ -1261,6 +1320,9 @@ pub struct Client {
     last_addon: Option<String>,
     place: ComputerId,
     sheet: Option<Sheet>,
+    saving: Option<Saving>,
+    /// After a 'Cancel', so that a page that asks again and again does not hold the user in the question.
+    quiet_until: Option<Instant>,
     /// The end of the last one, while it is on its way.
     closing: Option<thread::JoinHandle<()>>,
     last_sheet: u64,
@@ -1409,6 +1471,15 @@ pub trait Surface {
     fn add_computer(&self, other: Option<OtherAddress>);
     /// See `Command::Privacy`.
     fn privacy(&self) {}
+    /// The system takes a downloaded file or folder, as the export sheet of a phone does. Without it the
+    /// window writes into its Downloads folder.
+    fn saves(&self) -> bool {
+        false
+    }
+    /// Hands the file or folder to the system. `done` removes what is left, saved or not.
+    fn save(&self, _path: PathBuf, done: Box<dyn FnOnce() + Send>) {
+        done();
+    }
     /// What the file manager of this computer calls its entry for a file, such as "Show in Finder".
     /// `None`: the platform shows no files.
     fn reveals(&self) -> Option<&'static str> {
@@ -1602,6 +1673,8 @@ impl Client {
             last_actions: 0,
             quitting: None,
             last_panel: 0,
+            saving: None,
+            quiet_until: None,
             updating: BTreeSet::new(),
             official: BTreeMap::new(),
             downloading: BTreeSet::new(),
@@ -2148,6 +2221,31 @@ impl Client {
                         }
                         return self.draw();
                     }
+                    PanelAsk::Download { download } => {
+                        // A question that is open stays as the user reads it.
+                        let free =
+                            !matches!(self.saving, Some(Saving { step: Step::Asked | Step::Runs(_), .. }))
+                                && self.quiet_until.is_none_or(|until| Instant::now() >= until);
+                        if !free || open.computer.is_none() || open.project.is_none() {
+                            return Ok(());
+                        }
+                        let step = match download.check() {
+                            Ok(()) => Step::Asked,
+                            Err(e) => Step::Failed(e),
+                        };
+                        self.saving = Some(Saving {
+                            id: Uuid::new_v4(),
+                            panel,
+                            computer: open.computer,
+                            project: open.project,
+                            addon: open.addon.clone(),
+                            release: open.release.clone(),
+                            wanted: download,
+                            step,
+                            stop: Arc::default(),
+                        });
+                        return self.tell_saving();
+                    }
                     PanelAsk::OpenIn { call, open_in, path } => {
                         let place = (open.computer, open.project);
                         let opens = self.has_page(place, &open_in);
@@ -2213,6 +2311,14 @@ impl Client {
                 let data = kind.map(|kind| format!("data:{kind};base64,{}", STANDARD.encode(&part.body)));
                 return self.tell_host("panelPictureRead", &json!({ "id": id, "data": data }));
             }
+            Event::Saving { id, percent } => {
+                if let Some(saving) = self.saving.as_mut().filter(|s| s.id == id) {
+                    saving.step = Step::Runs(percent);
+                    self.tell_saving()?;
+                }
+                return Ok(());
+            }
+            Event::Saved { id, result } => return self.saved(id, result),
             Event::PartRead { panel, part, done } => {
                 done(part);
                 if let Some(open) = self.panel.as_mut().filter(|p| p.id == panel) {
@@ -2757,6 +2863,12 @@ impl Client {
                 }
                 return Ok(());
             }
+            Command::DraftVoice => {
+                if let Some(open) = self.draft() {
+                    open.start_voice();
+                }
+                return Ok(());
+            }
             Command::DraftSend => {
                 if let Some(open) = &mut self.create.open {
                     open.send();
@@ -2884,6 +2996,22 @@ impl Client {
             }
             Command::FileAgain { id } => return self.copy_again(id),
             Command::FileRemove { computer, agent, id } => return self.remove_file(computer, agent, id),
+            Command::DownloadStart { id } => return self.start_download(id),
+            Command::DownloadStop => {
+                if let Some(saving) = self.saving.take() {
+                    saving.stop.store(true, Ordering::Relaxed);
+                    if matches!(saving.step, Step::Asked) {
+                        self.quiet_until = Some(Instant::now() + Duration::from_secs(2));
+                    }
+                }
+                return self.tell_saving();
+            }
+            Command::DownloadShow => {
+                if let Some(Saving { step: Step::Saved(path), .. }) = &self.saving {
+                    self.surface.reveal(path)?;
+                }
+                return Ok(());
+            }
             Command::Browse { url } => {
                 self.browse(&url);
                 return self.draw();
@@ -3111,6 +3239,16 @@ impl Client {
             }
             Command::AgentRestart { computer, project, agent } => {
                 (computer, project, Some(agent.to_string()), false, Request::AgentRestart { agent })
+            }
+            Command::AgentFavorite { computer, project, agent, favorite } => (
+                computer,
+                project,
+                Some(agent.to_string()),
+                false,
+                Request::AgentFavorite { agent, favorite },
+            ),
+            Command::AgentMove { computer, project, agent, before } => {
+                (computer, project, Some(agent.to_string()), false, Request::AgentMove { agent, before })
             }
             Command::AgentRemove { computer, project, agent } => {
                 (computer, project, Some(agent.to_string()), false, Request::AgentRemove { agent })
@@ -4183,6 +4321,7 @@ impl Client {
                 "talking": o.talking(),
                 "posting": o.posting,
                 "agent": o.agent().map(|a| &a.name),
+                "agent_id": o.agent().map(|a| a.id),
                 // Its agent works now, so a new model or effort would cut its answer.
                 "working": o.agent().and_then(|a| a.status.as_ref()).is_some_and(|s| s.state == "working"),
                 "text": o.unsent.text,
@@ -4351,6 +4490,9 @@ impl Client {
         if project.is_none() {
             source.extend(b"\n;const sw8Computer = true;");
         }
+        if computer.is_some() && project.is_some() && (self.surface.saves() || !self.adds_computers) {
+            source.extend(b"\n;const sw8Download = true;");
+        }
         if pairs((computer, project), self.adds_computers) {
             source.extend(b"\n;const sw8Pairs = true;");
         }
@@ -4476,11 +4618,105 @@ impl Client {
         }
     }
 
+    fn tell_saving(&self) -> anyhow::Result<()> {
+        let state = self.saving.as_ref().map(|s| {
+            let (step, percent, problem) = match &s.step {
+                Step::Asked => ("asked", 0, None),
+                Step::Runs(percent) => ("runs", *percent, None),
+                Step::Saved(_) => ("saved", 100, None),
+                Step::Failed(problem) => ("failed", 0, Some(problem)),
+            };
+            json!({
+                "id": s.id, "name": s.wanted.name, "folder": s.wanted.is_folder(), "files": s.wanted.count(),
+                "size": s.wanted.size(), "computer": self.name(s.computer), "step": step, "percent": percent,
+                "problem": problem, "shows": self.surface.reveals(),
+            })
+        });
+        self.tell_host("drawSaving", &json!(state))
+    }
+
+    /// The user's press. The files are read and written by a thread of their own.
+    fn start_download(&mut self, id: Uuid) -> anyhow::Result<()> {
+        let Some(saving) = self.saving.as_mut().filter(|s| s.id == id) else { return Ok(()) };
+        if !matches!(saving.step, Step::Asked | Step::Failed(_)) || saving.wanted.check().is_err() {
+            return Ok(());
+        }
+        let connect = self.computers.get(&saving.computer).filter(|c| c.up()).map(|c| c.connect.clone());
+        let to = if self.surface.saves() {
+            Some(std::env::temp_dir().join(format!("sw8-download-{id}")))
+        } else {
+            std::env::home_dir().map(|home| home.join("Downloads"))
+        };
+        let (Some(connect), Some(to)) = (connect, to) else {
+            saving.step = Step::Failed(NOT_CONNECTED.into());
+            return self.tell_saving();
+        };
+        saving.step = Step::Runs(0);
+        saving.stop = Arc::default();
+        let (stop, wanted, proxy) = (saving.stop.clone(), saving.wanted.clone(), self.proxy.clone());
+        let (project, addon, release) = (saving.project, saving.addon.clone(), saving.release.clone());
+        thread::spawn(move || {
+            let (size, mut told) = (wanted.size().max(1), 0);
+            let result = wanted.save(
+                &to,
+                |action, input| {
+                    let (addon, action, release) = (addon.clone(), action.into(), Some(release.clone()));
+                    match daemon::change(
+                        &connect,
+                        &Request::AddonRun { project, addon, action, release, input },
+                    )? {
+                        Reply::AddonOutput(output) => Ok(output.stdout),
+                        _ => Err(UNEXPECTED.into()),
+                    }
+                },
+                |written| {
+                    let percent = (written.saturating_mul(100) / size).min(100) as u8;
+                    if percent != told {
+                        told = percent;
+                        let _ = proxy.send_event(Event::Saving { id, percent });
+                    }
+                    !stop.load(Ordering::Relaxed)
+                },
+            );
+            let _ = proxy.send_event(Event::Saved { id, result: result.map(|name| to.join(name)) });
+        });
+        self.tell_saving()
+    }
+
+    fn saved(&mut self, id: Uuid, result: Result<PathBuf, String>) -> anyhow::Result<()> {
+        // Only the folder that was made for this download, in the temporary folder.
+        let temp = std::env::temp_dir().join(format!("sw8-download-{id}"));
+        let remove = move || drop(std::fs::remove_dir_all(temp));
+        let phone = self.surface.saves();
+        let Some(saving) = self.saving.as_mut().filter(|s| s.id == id) else {
+            // Stopped, but it was done before the thread saw that. In Downloads it stays.
+            remove();
+            return Ok(());
+        };
+        match result {
+            Ok(path) if phone => {
+                self.saving = None;
+                self.surface.save(path, Box::new(remove));
+            }
+            Ok(path) => saving.step = Step::Saved(path),
+            Err(e) => {
+                saving.step = Step::Failed(e);
+                remove();
+            }
+        }
+        self.tell_saving()
+    }
+
     /// The page takes no new action. After its running ones it gives its last action, then its
     /// view goes, which ends its timers and its channel to this client.
     fn leave_panel(&mut self) -> anyhow::Result<()> {
         let Some(left) = self.panel.take() else { return Ok(()) };
         self.tell_host("panelLink", &Value::Null)?;
+        // A question of a page that is gone. A download that runs goes on.
+        if self.saving.as_ref().is_some_and(|s| s.panel == left.id && matches!(s.step, Step::Asked)) {
+            self.saving = None;
+            self.tell_saving()?;
+        }
         left.stops.iter().for_each(|(_, stop)| stop.stop());
         let asked = self.surface.panel_place(left.id, None).and_then(|()| match left.running {
             0 => left.ask_leave(&*self.surface, &self.proxy),

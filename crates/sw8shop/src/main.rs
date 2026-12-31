@@ -695,6 +695,28 @@ enum Agent {
         /// Name, id or a unique start of the id
         agent: String,
     },
+    /// Mark an agent as a favorite of its project
+    ///
+    /// The window and the phone show the favorites of a project also while it is closed.
+    Favorite {
+        /// Name, id or a unique start of the id
+        agent: String,
+        /// Take the mark away
+        #[arg(long)]
+        off: bool,
+    },
+    /// Put an agent at another place in the list of its project
+    #[command(group = clap::ArgGroup::new("place").required(true))]
+    Move {
+        /// Name, id or a unique start of the id
+        agent: String,
+        /// The agent of the project that comes after it
+        #[arg(long, value_name = "AGENT", group = "place")]
+        before: Option<String>,
+        /// At the end of the list
+        #[arg(long, group = "place")]
+        last: bool,
+    },
     /// Give the agent another name
     ///
     /// Its conversation, settings and data stay. Nothing restarts: its CLI takes the new name at its next start.
@@ -1467,6 +1489,11 @@ fn agent(home: &Home, project: Option<String>, command: Agent, json: bool) -> an
         Agent::Start { agent, new } => Request::AgentStart { agent: find(&agent)?, size: SIZE, new },
         Agent::Restart { agent } => Request::AgentRestart { agent: find(&agent)? },
         Agent::Rename { agent, name } => Request::AgentRename { agent: find(&agent)?, name },
+        Agent::Favorite { agent, off } => Request::AgentFavorite { agent: find(&agent)?, favorite: !off },
+        Agent::Move { agent, before, last: _ } => {
+            let before = before.map(|other| find(&other)).transpose()?;
+            Request::AgentMove { agent: find(&agent)?, before }
+        }
         Agent::Attach { agent, how } => {
             let agent = find_agent(stream, scope, &agent, true)?;
             let terminal = match (agent.terminal, how.mode()) {
@@ -2320,7 +2347,8 @@ fn plain(text: &str) -> String {
         true => c.escape_default().to_string(),
         false => c.to_string(),
     };
-    text.chars().map(shown).collect()
+    // A program on Windows ends its lines with both.
+    text.replace("\r\n", "\n").chars().map(shown).collect()
 }
 
 fn print_text(reply: &Reply) {
@@ -2632,10 +2660,11 @@ fn print_agents(all: &[client::Agent], names: &Names) {
         return out!("No agents.");
     }
     let short = short_len(all.iter().map(|a| a.id));
+    let favorites = all.iter().any(|a| a.favorite);
     let rows = all.iter().map(|a| {
         let id = a.id.to_string()[..short].to_owned();
         let context = a.context.as_ref();
-        vec![
+        let mut row = vec![
             id,
             cut(&a.name, 16),
             cut(&names.project(a.project, short), 20),
@@ -2648,9 +2677,17 @@ fn print_agents(all: &[client::Agent], names: &Names) {
                 Some(waits) => format!("{}, then {}", count(a.auto_compact), count(waits.tokens)),
             },
             context.and_then(|c| c.at).map_or("-".into(), ago),
-        ]
+        ];
+        if favorites {
+            row.push(if a.favorite { "*".into() } else { String::new() });
+        }
+        row
     });
-    let heads = ["ID", "NAME", "PROJECT", "PROVIDER", "STATE", "MODEL", "CONTEXT", "LIMIT", "LAST CALL"];
+    let mut heads =
+        vec!["ID", "NAME", "PROJECT", "PROVIDER", "STATE", "MODEL", "CONTEXT", "LIMIT", "LAST CALL"];
+    if favorites {
+        heads.push("FAVORITE");
+    }
     table(&heads, rows.collect());
     for a in all {
         notes(a, &a.id.to_string()[..short]);

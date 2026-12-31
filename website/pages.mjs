@@ -66,12 +66,9 @@ const docsPages = [
   { path: "docs/addons/notes/", text: "notes", name: "Notes", addon: true, description: "The official Notes addon for sw8shop." },
   { path: "docs/addons/machines/", text: "machines", name: "Machine store", addon: true, description: "The official Machine store addon for sw8shop." },
   { path: "docs/addons/dictation/", text: "dictation", name: "Dictation", addon: true, description: "The official Dictation addon for sw8shop." },
-  // These need the public repositories: OPEN=1 node pages.mjs, on the day they open.
-  ...(process.env.OPEN ? [
-    { path: "docs/addons/build/", text: "build-addon", name: "Build an addon", addon: true, description: "Build an official sw8shop addon from its source and install your build." },
-    { path: "docs/addons/write/", text: "write", name: "Write an addon", addon: true, description: "Write your own sw8shop addon, from the template to a working tab." },
-  ] : []),
-  ...(process.env.OPEN ? [{ path: "docs/build/", text: "build", name: "Build from source", description: "Build sw8shop and its iPhone app from the source, on macOS and Windows." }] : []),
+  { path: "docs/addons/build/", text: "build-addon", name: "Build an addon", addon: true, description: "Build an official sw8shop addon from its source and install your build." },
+  { path: "docs/addons/write/", text: "write", name: "Write an addon", addon: true, description: "Write your own sw8shop addon, from the template to a working tab." },
+  { path: "docs/build/", text: "build", name: "Build from source", description: "Build sw8shop and its iPhone app from the source, on macOS and Windows." },
   { path: "docs/commands/", text: "commands", name: "Commands", description: "Every sw8shop command with an example." },
   { path: "docs/update/", text: "update", name: "Update and remove", description: "Update sw8shop, its addons and the agents' programs, and uninstall sw8shop." },
   { path: "docs/help/", text: "help", name: "When something does not work", description: "Common problems with sw8shop and what to do." },
@@ -83,9 +80,6 @@ const docsPages = [
 function doc({ path, text, name, description }) {
   const html = readFileSync(`text/${text}.html`, "utf8").trim()
     .replace("<install>", () => installCommands)
-    // <open> is the text from the day on which the repositories are public, <closed> the text until then.
-    .replace(process.env.OPEN ? /<closed>[\s\S]*?<\/closed>\n?/g : /\n?<open>[\s\S]*?<\/open>/g, "")
-    .replace(/<\/?(open|closed)>/g, "")
     .replace(/(<copy>.*<\/copy>\n?)+/g, (run) => `<div class="commands">${run.trimEnd().replaceAll("<copy>", '<div class="command"><code>').replaceAll("</copy>", "</code></div>")}</div>\n`)
     .replaceAll("<pre>", '<pre class="terminal" tabindex="0">')
     .replaceAll("<table>", '<div class="table"><table>').replaceAll("</table>", "</table></div>");

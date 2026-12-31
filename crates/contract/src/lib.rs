@@ -21,7 +21,7 @@ pub mod voice;
 /// - 5: A signal can be a switch.
 /// - 6: The page of a panel has the design tokens of the window, the custom properties of `app/ui/tokens.css`.
 /// - 7: `mount()` also gives a panel's page `partUrl(action, input, type)`, a URL of the page's own origin that
-///   the client serves from the addon's action in parts, for an image, a video, audio or a PDF: the action gets
+///   the client serves from the addon's action `part`, in parts, for an image, a video, audio or a PDF: it gets
 ///   the input object plus `offset` and prints one line `{size, next}`, then the base64 of the bytes from `offset`
 ///   to `next`. And, only in the desktop window for a project on its own computer, `reveal(path)` with
 ///   `reveal.title`, which shows a path of the project folder in Finder or Explorer.

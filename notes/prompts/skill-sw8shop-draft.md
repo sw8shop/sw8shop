@@ -4,7 +4,7 @@ The SKILL.md of the skill `sw8shop-draft`, with its frontmatter. It is the only 
 plan a project, design its team and write its `AGENTS.md`. `sw8shop --skill draft` prints it, and
 agents get it in the same way as `skill-sw8shop.md`.
 
-An agent in a new project follows it to build the team. The setup agent of a window draft follows it
+An agent in a new project follows it to build the team, and an agent outside sw8shop also makes the project. The setup agent of a window draft follows it
 too, but proposes with `sw8shop draft propose` instead of building. The setup prompt in its addon's
 `notes/prompts/` says how.
 
@@ -78,6 +78,12 @@ idea and tell the user what changed.
 ## Build the team
 
 When the user agrees, build the team in the project folder. You are its lead.
+
+If you are not an agent of this project, the lead is an agent that you add, and you make the project
+first: `sw8shop project create NAME`, with `--path FOLDER` for an existing folder. Then name it in
+front of each command, such as `sw8shop --project NAME agent add`. After step 5, run
+`sw8shop project on NAME`, give the first tasks with `sw8shop --project NAME agent prompt`, and
+tell the user that the work goes on with the lead there.
 
 1. Write `AGENTS.md` from the template below. If it exists, keep its text and add the template's
    sections from `## Team` on at the end.

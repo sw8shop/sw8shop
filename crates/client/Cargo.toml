@@ -16,7 +16,7 @@ semver = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 sw8-peer = { workspace = true }
-sw8-platform = { workspace = true }
+sw8-platform = { workspace = true, features = ["folder"] }
 sw8-protocol = { workspace = true }
 uuid = { workspace = true }
 

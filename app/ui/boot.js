@@ -37,7 +37,7 @@
   };
 
   // A URL for an img, a video, an audio or a frame of this page. The client reads the file with the
-  // action, part by part: it adds `offset` to the input, and the action prints one line with
+  // addon's action `part`, the only name it takes here, part by part: it adds `offset` to the input, and the action prints one line with
   // {"size", "next"}, then the base64 of the bytes from offset to next. `type` is the type of the
   // file: an image, a video, an audio or application/pdf.
   const partUrl = (action, input, type) => {
@@ -110,10 +110,18 @@
     paired = [];
   };
 
+  // Saves files of the project on the computer or phone that the user sits at: `{ name, files: [{ input, path,
+  // size }] }`. The addon's action `part` reads each file with its `input`. `path` is `name` for one file, and in
+  // a folder begins with `name/`. The client asks the user, shows how far it is and tells a failure.
+  const download = typeof sw8Download === "undefined" ? undefined : (what) => {
+    window.ipc.postMessage(JSON.stringify({ download: what }));
+    return Promise.resolve();
+  };
+
   const root = document.getElementById("root");
   let page;
   try {
-    page = mount(root, { runAction, renderMarkdown: window.sw8Markdown, partUrl, reveal, edit, picture, browse, openIn, computer, pair });
+    page = mount(root, { runAction, renderMarkdown: window.sw8Markdown, partUrl, reveal, edit, picture, browse, download, openIn, computer, pair });
   } catch (error) {
     root.textContent = `This addon's page did not start: ${error.message}`;
   }

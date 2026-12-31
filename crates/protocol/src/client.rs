@@ -520,6 +520,18 @@ pub enum Request {
         agent: AgentId,
         name: String,
     },
+    /// Marks the agent as a favorite of its project, or takes the mark away. A client shows the favorites of
+    /// a project that it shows closed. Answers with `Agent`.
+    AgentFavorite {
+        agent: AgentId,
+        favorite: bool,
+    },
+    /// Puts the agent before `before`, an agent of its project, or at the end. Every list of the project's
+    /// agents has this order. Answers with `Agent`.
+    AgentMove {
+        agent: AgentId,
+        before: Option<AgentId>,
+    },
     /// Changes where the agent's CLI starts: a folder inside its project, relative to the project's folder
     /// or absolute, for example the agent's own git worktree. `None` or `.`: the project's folder. Refused
     /// for a folder that is not there, or whose real path is outside the project. The project's data stays
@@ -1596,6 +1608,9 @@ pub struct Agent {
     /// See `Request::AgentArchive`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub archived: bool,
+    /// See `Request::AgentFavorite`.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub favorite: bool,
     pub provider: String,
     /// `None`: the CLI's own default.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1713,6 +1728,7 @@ impl Agent {
             project,
             name,
             archived: false,
+            favorite: false,
             provider,
             model: None,
             effort: None,

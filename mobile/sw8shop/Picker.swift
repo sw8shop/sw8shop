@@ -114,3 +114,35 @@ final class Picker: NSObject, PHPickerViewControllerDelegate, UIDocumentPickerDe
         }
     }
 }
+
+/// iOS's sheet that moves a downloaded file or folder to a place of the user, without reading it into memory.
+final class Export: NSObject, UIDocumentPickerDelegate {
+    private let done: () -> Void
+    /// Nobody else keeps this while iOS shows its view.
+    private var own: Export?
+
+    private init(_ done: @escaping () -> Void) {
+        self.done = done
+        super.init()
+        own = self
+    }
+
+    static func show(_ file: URL, from owner: UIViewController, done: @escaping () -> Void) {
+        let export = Export(done)
+        let picker = UIDocumentPickerViewController(forExporting: [file])
+        picker.delegate = export
+        // A swipe would close it without a word to the delegate.
+        picker.isModalInPresentation = true
+        var top = owner
+        while let shown = top.presentedViewController { top = shown }
+        top.present(picker, animated: true)
+    }
+
+    private func finish() {
+        done()
+        own = nil
+    }
+
+    func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt files: [URL]) { finish() }
+    func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) { finish() }
+}

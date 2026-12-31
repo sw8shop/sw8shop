@@ -23,7 +23,7 @@ use std::{
     collections::HashMap,
     ffi::{CStr, CString, c_char, c_void},
     io::ErrorKind,
-    path::PathBuf,
+    path::{Path, PathBuf},
     sync::{Arc, Mutex, mpsc},
     thread,
     time::Duration,
@@ -332,7 +332,7 @@ enum ToSwift<'a> {
         id: u64,
         title: &'a str,
         text: &'a str,
-        image: Option<&'a std::path::Path>,
+        image: Option<&'a Path>,
     },
     /// The answers are `sw8_call`, first an offer. iOS shows `name`, also in Recents, and a tap
     /// there brings `handle` back in `sw8_call_again`.
@@ -357,6 +357,10 @@ enum ToSwift<'a> {
         on: bool,
     },
     CallOutput,
+    Save {
+        path: &'a Path,
+        done: u64,
+    },
     CallEnd {
         id: Uuid,
         reason: Option<&'a str>,
@@ -383,14 +387,17 @@ impl Views {
         (self.sink.call)(self.sink.context, json.as_ptr(), json.len());
     }
 
+    /// Keeps `done` until Swift answers the message with this number.
+    fn wait(&self, done: Done) -> u64 {
+        let mut waiting = self.waiting.lock().unwrap();
+        waiting.last += 1;
+        let id = waiting.last;
+        waiting.done.insert(id, done);
+        id
+    }
+
     fn script(&self, panel: Option<PanelId>, script: &str, done: Option<Done>) {
-        let done = done.map(|done| {
-            let mut waiting = self.waiting.lock().unwrap();
-            waiting.last += 1;
-            let id = waiting.last;
-            waiting.done.insert(id, done);
-            id
-        });
+        let done = done.map(|done| self.wait(done));
         self.send(&ToSwift::Script { panel, script, done });
     }
 }
@@ -425,6 +432,20 @@ impl Surface for Views {
     /// The phone has no files of a computer: the user types paths.
     fn pick(&self, _: bool, _: Box<dyn Fn(Vec<PathBuf>) + Send>) -> anyhow::Result<()> {
         Ok(())
+    }
+
+    fn saves(&self) -> bool {
+        true
+    }
+
+    fn save(&self, path: PathBuf, done: Box<dyn FnOnce() + Send>) {
+        let done = Mutex::new(Some(done));
+        let done = self.wait(Box::new(move |_| {
+            if let Some(done) = done.lock().unwrap().take() {
+                done();
+            }
+        }));
+        self.send(&ToSwift::Save { path: &path, done });
     }
 
     /// iOS ends the app by itself.
@@ -585,6 +606,12 @@ pub unsafe extern "C" fn sw8_start(
     let seed: [u8; 32] = unsafe { std::slice::from_raw_parts(seed, 32) }.try_into().expect("32 bytes");
     let key = Arc::new(key(seed));
     let dir = PathBuf::from(text(dir));
+    // A download that iOS ended with the app: nobody else removes it, and it can fill the phone.
+    for left in std::fs::read_dir(std::env::temp_dir()).into_iter().flatten().flatten() {
+        if left.file_name().to_string_lossy().starts_with("sw8-download-") {
+            let _ = std::fs::remove_dir_all(left.path());
+        }
+    }
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
         .enable_all()

@@ -70,6 +70,9 @@ pub struct AgentSettings {
     /// See `Request::AgentArchive`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub archived: bool,
+    /// See `Request::AgentFavorite`.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub favorite: bool,
     pub provider: String,
     /// `None`: the CLI's own default.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -424,6 +427,7 @@ impl Db {
                     id: agent.id,
                     name: agent.name.clone(),
                     archived: false,
+                    favorite: false,
                     provider: agent.provider.clone(),
                     model: agent.model.clone(),
                     effort: agent.effort.clone(),
@@ -449,6 +453,24 @@ impl Db {
                 found.name = name.to_owned();
             }
             Ok(free)
+        })
+    }
+
+    /// See `Request::AgentMove`. `false`: `before` is no agent of the project.
+    pub fn move_agent(&self, project: ProjectId, agent: AgentId, before: Option<AgentId>) -> Result<bool> {
+        self.change(project, |settings| {
+            let all = &mut settings.agents;
+            if before.is_some_and(|before| !all.iter().any(|a| a.id == before)) {
+                return Ok(false);
+            }
+            if before != Some(agent)
+                && let Some(from) = all.iter().position(|a| a.id == agent)
+            {
+                let moved = all.remove(from);
+                let to = all.iter().position(|a| Some(a.id) == before).unwrap_or(all.len());
+                all.insert(to, moved);
+            }
+            Ok(true)
         })
     }
 
@@ -593,6 +615,7 @@ impl AgentSettings {
         AgentRow {
             agent: Agent {
                 archived: self.archived,
+                favorite: self.favorite,
                 model: self.model,
                 effort: self.effort,
                 auto_compact: self.auto_compact,

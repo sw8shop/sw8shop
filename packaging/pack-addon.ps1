@@ -31,6 +31,11 @@ $env:VULKAN_SDK = "$tools\vulkan"
 $env:CMAKE_GENERATOR = 'Ninja'
 $env:PATH = "$tools\ninja;$env:PATH"
 $env:GGML_NATIVE = 'OFF'
+# CMake's folders below it are deep, and MSVC fails on a path over 260 characters, which a clone in a deep
+# folder reaches. Only Dictation has a voice.
+if (-not $env:CARGO_TARGET_DIR -and (Test-Path "$folder\voice\CMakeLists.txt")) {
+    $env:CARGO_TARGET_DIR = "$env:LOCALAPPDATA\sw8t"
+}
 $env:CMAKE_C_FLAGS_RELEASE = $env:CMAKE_CXX_FLAGS_RELEASE = '/MT /O2 /Ob2 /DNDEBUG'
 # Its C and C++ name their source files, which are in the build folder and in Cargo's. cl.exe reads its options from CL too.
 $target = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { "$folder\target" }

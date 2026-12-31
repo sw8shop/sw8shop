@@ -224,6 +224,10 @@ final class PageController: UIViewController, WKNavigationDelegate, WKUIDelegate
             view.addSubview(shown.web)
             place(shown.web, message["area"])
             load(shown)
+        case "save":
+            guard let path = message["path"] as? String else { return }
+            let done = (message["done"] as? NSNumber)?.uint64Value ?? 0
+            Export.show(URL(fileURLWithPath: path), from: self) { [core] in sw8_done(core, done, "null") }
         case "panel_place":
             if let web = panel.flatMap({ panels[$0]?.web }) { place(web, message["area"]) }
         case "panel_close":
@@ -336,7 +340,12 @@ final class PageController: UIViewController, WKNavigationDelegate, WKUIDelegate
         let url = action.request.url
         // `load` navigates to the address of the page. A link to it would leave the page.
         if web === host.web, url == Self.address, action.navigationType == .other { return .allow }
-        return url?.scheme == "addon" || url?.absoluteString == "about:blank" ? .allow : .cancel
+        // A panel shows a foreign HTML file in a sandboxed `srcdoc` frame, whose origin has no scheme. A link there
+        // resolves against the panel's address, and following it would load the panel into the frame.
+        let from = action.sourceFrame
+        let foreign = !from.isMainFrame && from.securityOrigin.protocol.isEmpty
+        if url?.absoluteString.hasPrefix("about:srcdoc") == true { return .allow }
+        return url?.absoluteString == "about:blank" || url?.scheme == "addon" && !foreign ? .allow : .cancel
     }
 
     /// Only the page of the window records. iOS itself asks the user once for the app.

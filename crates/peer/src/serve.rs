@@ -79,6 +79,8 @@ fn passes(request: &Request) -> bool {
         | Request::AgentArchive { .. }
         | Request::AgentUnarchive { .. }
         | Request::AgentRename { .. }
+        | Request::AgentFavorite { .. }
+        | Request::AgentMove { .. }
         | Request::AgentFolder { .. }
         | Request::AgentRemove { .. }
         | Request::AgentAnswer { .. }

@@ -657,6 +657,8 @@ impl Daemon {
             Request::AgentArchive { agent } => Reply::Agent(self.archive_agent(agent).await?),
             Request::AgentUnarchive { agent, name } => Reply::Agent(self.unarchive_agent(agent, name).await?),
             Request::AgentRename { agent, name } => Reply::Agent(self.rename_agent(agent, &name)?),
+            Request::AgentFavorite { agent, favorite } => Reply::Agent(self.favorite_agent(agent, favorite)?),
+            Request::AgentMove { agent, before } => Reply::Agent(self.move_agent(agent, before)?),
             Request::AgentFolder { agent, folder } => {
                 Reply::Agent(self.set_folder(agent, folder.as_deref())?)
             }

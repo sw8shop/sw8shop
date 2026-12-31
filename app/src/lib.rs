@@ -311,8 +311,12 @@ fn local_only(builder: WebViewBuilder<'_>) -> WebViewBuilder<'_> {
     builder
         .with_initialization_script("addEventListener('contextmenu', (event) => event.preventDefault())")
         .with_navigation_handler(move |url| match &mut *page.borrow_mut() {
-            // A frame of a panel shows a file of its project, see `partUrl`. Nothing runs at such an address.
-            Some(page) => url.strip_prefix(page.as_str()).is_some_and(|rest| rest.starts_with("part/")),
+            // A frame of a panel shows a file of its project, see `partUrl`, or a page that the panel wrote into its
+            // `srcdoc`. Nothing runs at a `partUrl`.
+            Some(page) => {
+                url == "about:srcdoc"
+                    || url.strip_prefix(page.as_str()).is_some_and(|rest| rest.starts_with("part/"))
+            }
             first => {
                 *first = Some(url);
                 true

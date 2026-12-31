@@ -810,6 +810,20 @@ impl Daemon {
         self.agent_now(id)
     }
 
+    pub fn favorite_agent(&self, id: AgentId, favorite: bool) -> Result<Agent> {
+        self.db.lock().unwrap().change_agent(id, |settings| settings.favorite = favorite)?;
+        self.agent_now(id)
+    }
+
+    pub fn move_agent(&self, id: AgentId, before: Option<AgentId>) -> Result<Agent> {
+        let project = self.agent(id)?.agent.project;
+        if !self.db.lock().unwrap().move_agent(project, id, before)? {
+            let message = "an agent moves only among the agents of its project";
+            return Err(Error::new(ErrorCode::InvalidRequest, message));
+        }
+        self.agent_now(id)
+    }
+
     pub fn providers(&self, project: ProjectId) -> Result<Vec<Provider>> {
         self.project(project)?;
         let all = self.addons(project)?;

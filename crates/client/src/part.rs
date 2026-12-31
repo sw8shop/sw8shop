@@ -41,7 +41,7 @@ struct Asked {
 
 /// The first line that the action prints. The base64 of the bytes from `offset` to `next` follows.
 #[derive(Deserialize)]
-struct Head {
+pub(crate) struct Head {
     size: u64,
     next: u64,
 }
@@ -63,20 +63,12 @@ impl Ask {
         let shown = ["image/", "video/", "audio/"].iter().any(|kind| asked.kind.starts_with(kind))
             || asked.kind == "application/pdf";
         let plain = asked.kind.bytes().all(|b| b.is_ascii_alphanumeric() || b"/+-.".contains(&b));
-        (shown && plain).then(|| Ask { asked, range: range.and_then(first_range) })
+        (shown && plain && asked.action == "part").then(|| Ask { asked, range: range.and_then(first_range) })
     }
 
     /// `run` runs the action with an input and gives what it printed.
     pub fn read(self, run: impl Fn(&str, Value) -> Result<String, String>) -> Part {
-        let part = |offset: u64| -> Result<(Head, Vec<u8>), String> {
-            let mut input = self.asked.input.clone();
-            input.insert("offset".into(), offset.into());
-            let out = run(&self.asked.action, Value::Object(input))?;
-            let (head, data) = out.split_once('\n').unwrap_or((&out, ""));
-            let head = serde_json::from_str(head).map_err(|_| head.to_owned())?;
-            let bytes = base64::engine::general_purpose::STANDARD.decode(data.trim_end());
-            Ok((head, bytes.map_err(|e| format!("the part is no base64: {e}"))?))
-        };
+        let part = |offset| one(&run, &self.asked.action, &self.asked.input, offset);
         let mut headers = vec![
             ("Content-Type", self.asked.kind.clone()),
             ("X-Content-Type-Options", "nosniff".into()),
@@ -154,6 +146,22 @@ pub fn inside(root: &Path, relative: &str) -> Option<PathBuf> {
     (plain && path.file_name().is_some() && within).then_some(place)
 }
 
+/// The bytes of a file from `offset`, as far as one run of the action gives them.
+pub(crate) fn one(
+    run: &impl Fn(&str, Value) -> Result<String, String>,
+    action: &str,
+    input: &Map<String, Value>,
+    offset: u64,
+) -> Result<(Head, Vec<u8>), String> {
+    let mut input = input.clone();
+    input.insert("offset".into(), offset.into());
+    let out = run(action, Value::Object(input))?;
+    let (head, data) = out.split_once('\n').unwrap_or((&out, ""));
+    let head = serde_json::from_str(head).map_err(|_| head.to_owned())?;
+    let bytes = base64::engine::general_purpose::STANDARD.decode(data.trim_end());
+    Ok((head, bytes.map_err(|e| format!("the part is no base64: {e}"))?))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -168,7 +176,7 @@ mod tests {
 
     fn ask(kind: &str, range: Option<&str>) -> Option<Ask> {
         let json =
-            serde_json::json!({ "action": "image", "input": { "path": "a" }, "type": kind }).to_string();
+            serde_json::json!({ "action": "part", "input": { "path": "a" }, "type": kind }).to_string();
         let hex: String = json.bytes().map(|b| format!("{b:02x}")).collect();
         Ask::new(&format!("/part/{hex}"), range)
     }
